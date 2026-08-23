@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Admin Panel - TeamDrive</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <script src="/static/js/theme.js" defer></script>
+    <style>
+        .admin-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .add-user-btn {
+            background: var(--success);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .add-user-btn:hover {
+            background: var(--success-dark);
+            transform: translateY(-2px);
+        }
+        
+        .user-card {
+            background: var(--bg-white);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .user-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .user-username {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary-1);
+        }
+        
+        .user-actions {
+            display: flex;
+            justify-content: flex-end;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Compact, semantic actions keep each user's controls easy to scan. */
+        .user-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 36px;
+            padding: 8px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1;
+            cursor: pointer;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .user-action:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .user-action:focus-visible {
+            outline: 3px solid var(--primary-soft);
+            outline-offset: 2px;
+        }
+
+        .user-action-edit {
+            background: var(--primary-soft);
+            border-color: var(--primary-1);
+            color: var(--primary-1);
+        }
+
+        .user-action-password {
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .user-action-approve {
+            background: var(--success-soft);
+            border-color: var(--success-1);
+            color: var(--success-1);
+        }
+
+        .user-action-disable {
+            background: var(--warning-soft);
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+
+        .user-action-delete {
+            background: var(--danger-soft);
+            border-color: var(--danger-1);
+            color: var(--danger-1);
+        }
+
+        .user-action-edit:hover { background: var(--primary-1); color: var(--text-white); }
+        .user-action-password:hover { border-color: var(--primary-1); color: var(--primary-1); }
+        .user-action-approve:hover { background: var(--success-1); color: var(--text-white); }
+        .user-action-disable:hover { background: var(--warning); color: var(--text-white); }
+        .user-action-delete:hover { background: var(--danger-1); color: var(--text-white); }
+
+        @media (max-width: 640px) {
+            .user-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .user-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+        
+        .user-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+        
+        .detail-label {
+            font-weight: 600;
+            color: var(--text-gray);
+        }
+        
+        .detail-value {
+            color: var(--text-dark);
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background: var(--bg-white);
+            padding: 25px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 5px;
+        }
+        
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .checkbox-group input {
+            width: auto;
+        }
+        
+        .directories-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .dir-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-small {
+            padding: 5px 10px;
+            font-size: 12px;
+        }
+
+        /* Edit-user dialog */
+        .edit-user-modal {
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(4px);
+        }
+
+        .edit-user-modal .modal-content {
+            width: min(100%, 620px);
+            max-width: 620px;
+            max-height: min(88vh, 760px);
+            padding: 0;
+            overflow: hidden auto;
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            box-shadow: var(--shadow-xl);
+        }
+
+        .edit-user-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 22px 24px 18px;
+            background: linear-gradient(135deg, var(--primary-soft), var(--bg-white));
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .edit-user-heading h2 {
+            margin: 0;
+            color: var(--text-dark);
+            font-size: 20px;
+        }
+
+        .edit-user-heading p {
+            margin: 5px 0 0;
+            color: var(--text-gray);
+            font-size: 13px;
+        }
+
+        .modal-close {
+            display: inline-grid;
+            width: 34px;
+            height: 34px;
+            flex: 0 0 auto;
+            place-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            background: var(--bg-white);
+            color: var(--text-gray);
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .modal-close:hover { color: var(--danger-1); border-color: var(--danger-1); }
+
+        .edit-user-form { padding: 22px 24px 24px; }
+
+        .edit-user-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .edit-user-form .form-group { margin: 0; }
+        .edit-user-form .form-group.full-width { grid-column: 1 / -1; }
+        .edit-user-form .form-group > label,
+        .shared-access-title {
+            margin: 0 0 7px;
+            color: var(--text-dark);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .edit-user-form input[type="text"],
+        .edit-user-form input[type="email"],
+        .edit-user-form select {
+            box-sizing: border-box;
+            min-height: 42px;
+            border-radius: 9px;
+            background: var(--bg-light);
+            color: var(--text-dark);
+        }
+
+        .edit-user-form input:focus,
+        .edit-user-form select:focus {
+            outline: none;
+            border-color: var(--primary-1);
+            box-shadow: 0 0 0 3px var(--primary-soft);
+        }
+
+        .edit-approval {
+            grid-column: 1 / -1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            background: var(--bg-light);
+        }
+
+        .edit-approval input { width: 17px; height: 17px; accent-color: var(--success-1); }
+        .edit-approval label { margin: 0; color: var(--text-dark); font-weight: 600; cursor: pointer; }
+
+        .shared-access-panel {
+            margin: 20px 0;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-light);
+        }
+
+        .shared-access-panel legend { padding: 0; }
+        .shared-access-help { margin: 3px 0 12px; color: var(--text-gray); font-size: 12px; }
+        .access-options { display: grid; gap: 8px; }
+
+        .edit-user-form .access-option,
+        .edit-user-form .dir-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            margin: 0;
+            padding: 10px 11px;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            background: var(--bg-white);
+            color: var(--text-dark);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .edit-user-form .access-option:has(input:checked),
+        .edit-user-form .dir-checkbox:has(input:checked) {
+            border-color: var(--primary-1);
+            background: var(--primary-soft);
+        }
+
+        .edit-user-form .access-option input,
+        .edit-user-form .dir-checkbox input { width: 16px; height: 16px; accent-color: var(--primary-1); }
+        .edit-user-form .directories-list { gap: 8px; margin-top: 10px; }
+        .edit-user-form .directories-list .dir-checkbox { flex: 1 1 160px; }
+
+        .edit-user-form .modal-buttons {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .edit-user-form .modal-buttons button { width: auto; min-height: 42px; padding: 10px 18px; }
+
+        @media (max-width: 560px) {
+            .edit-user-modal { padding: 10px; }
+            .edit-user-heading, .edit-user-form { padding-left: 18px; padding-right: 18px; }
+            .edit-user-grid { grid-template-columns: 1fr; }
+            .edit-user-form .modal-buttons button { flex: 1; }
+        }
+
+        .user-list-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            margin: 14px 0 20px;
+            flex-wrap: wrap;
+        }
+
+        .user-search-form {
+            display: flex;
+            flex: 1 1 320px;
+            gap: 8px;
+        }
+
+        .user-search-form input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-search-form button {
+            width: auto;
+            padding: 10px 16px;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 6px;
+            margin: 24px 0 6px;
+            flex-wrap: wrap;
+        }
+
+        .pagination a,
+        .pagination span {
+            min-width: 36px;
+            padding: 8px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-gray);
+            font-size: 13px;
+            text-align: center;
+            text-decoration: none;
+        }
+
+        .pagination a:hover,
+        .pagination .active {
+            border-color: var(--primary-1);
+            background: var(--primary-1);
+            color: white;
+        }
+
+        .pagination .disabled {
+            opacity: 0.45;
+        }
+
+        .user-storage {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .user-storage-header {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            color: var(--text-gray);
+            font-size: 13px;
+        }
+
+        .user-storage .storage-progress {
+            height: 7px;
+            margin: 8px 0 0;
+        }
+
+        .storage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 16px;
+            margin: 16px 0 30px;
+        }
+
+        .storage-card {
+            padding: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            background: var(--bg-light);
+        }
+
+        .storage-card h3 {
+            margin-bottom: 8px;
+        }
+
+        .storage-amount {
+            color: var(--primary-1);
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .storage-path {
+            margin: 8px 0 14px;
+            color: var(--text-light);
+            font-family: monospace;
+            font-size: 12px;
+            overflow-wrap: anywhere;
+        }
+
+        .storage-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 14px;
+            color: var(--text-gray);
+            font-size: 13px;
+        }
+
+        .storage-progress {
+            height: 10px;
+            margin: 14px 0 10px;
+            overflow: hidden;
+            border-radius: 999px;
+            background: var(--bg-gray);
+        }
+
+        .storage-progress-fill {
+            height: 100%;
+            min-width: 2px;
+            border-radius: inherit;
+            background: var(--primary-gradient);
+            transition: width 0.4s ease;
+        }
+
+        .storage-card.shared .storage-progress-fill {
+            background: var(--success-gradient);
+        }
+
+    </style>
+</head>
+<body>
+    <a class="global-logo" href="/" aria-label="Go to TeamDrive home page"><img class="app-logo-image" src="/logo" alt="TeamDrive logo" onerror="this.parentElement.remove()"></a>
+    <div class="login-card admin-container">
+        <div class="admin-header">
+            <h1 style="margin: 0;">🛡️ Admin Panel</h1>
+            <div class="user-info">
+                <span>👋 <span class="user-name">{{ user }}</span></span>
+                <a href="/" class="btn btn-secondary btn-sm">Home</a>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ users|length }}</div>
+                <div class="stat-label">Total Users</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ users|selectattr('is_admin', 'equalto', true)|list|length }}</div>
+                <div class="stat-label">Admins</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ users|selectattr('is_active', 'equalto', true)|list|length }}</div>
+                <div class="stat-label">Active Users</div>
+            </div>
+        </div>
+
+        <h2 class="section-title">💾 Storage Overview</h2>
+        <div class="storage-grid">
+            <div class="storage-card">
+                <h3>🔒 Private User Files</h3>
+                <div class="storage-amount">{{ private_storage.used_human }}</div>
+                <div class="storage-path">{{ private_storage.path }}</div>
+                <div class="storage-progress" role="progressbar" aria-label="Private storage disk usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ private_storage.disk_percent }}">
+                    <div class="storage-progress-fill" style="width: {{ private_storage.disk_percent }}%;"></div>
+                </div>
+                <div class="storage-meta">
+                    <span>{{ private_storage.file_count }} files</span>
+                    <span>{{ private_storage.folder_count }} folders</span>
+                    <span>Disk: {{ private_storage.disk_used_human }} / {{ private_storage.disk_total_human }} ({{ private_storage.disk_percent }}%)</span>
+                </div>
+            </div>
+            <div class="storage-card shared">
+                <h3>🌐 Shared Files</h3>
+                <div class="storage-amount">{{ shared_storage.used_human }}</div>
+                <div class="storage-path">{{ shared_storage.path }}</div>
+                <div class="storage-progress" role="progressbar" aria-label="Shared storage disk usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ shared_storage.disk_percent }}">
+                    <div class="storage-progress-fill" style="width: {{ shared_storage.disk_percent }}%;"></div>
+                </div>
+                <div class="storage-meta">
+                    <span>{{ shared_storage.file_count }} files</span>
+                    <span>{{ shared_storage.folder_count }} folders</span>
+                    <span>Disk: {{ shared_storage.disk_used_human }} / {{ shared_storage.disk_total_human }} ({{ shared_storage.disk_percent }}%)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add User Button -->
+        <div style="margin-bottom: 20px; text-align: right;">
+            <button onclick="openAddUserModal()" class="add-user-btn">
+                ➕ Add New User
+            </button>
+        </div>
+
+        <!-- Users List -->
+        <h2 class="section-title">👥 User Management</h2>
+        <div class="user-list-toolbar">
+            <form class="user-search-form" method="get" action="/admin">
+                <input type="search" name="search" value="{{ search }}" placeholder="Search username, email, or full name">
+                <button type="submit" class="btn btn-primary">Search</button>
+                {% if search %}<a href="/admin" class="btn btn-secondary">Clear</a>{% endif %}
+            </form>
+            <span class="detail-value">{{ matching_user_count }} user{{ '' if matching_user_count == 1 else 's' }}</span>
+        </div>
+        
+        {% for u in paged_users %}
+        <div class="user-card">
+            <div class="user-header">
+                <div class="user-username">
+                    {{ u.username }}
+                    {% if u.is_admin %}
+                        <span class="badge badge-admin">Admin</span>
+                    {% else %}
+                        <span class="badge badge-user">User</span>
+                    {% endif %}
+                    {% if not u.is_active %}
+                        <span class="badge badge-inactive">Pending approval</span>
+                    {% endif %}
+                </div>
+                <div class="user-actions">
+                    <button type="button" onclick="openEditModal({{ u.id }})" class="user-action user-action-edit">✏️ Edit</button>
+                    <button type="button" onclick="openPasswordModal({{ u.id }}, '{{ u.username }}')" class="user-action user-action-password">🔑 Change Password</button>
+                    {% if u.id != current_user_id %}
+                        {% if u.is_active %}
+                            <button type="button" onclick="toggleUserStatus({{ u.id }})" class="user-action user-action-disable">🔴 Disable</button>
+                        {% else %}
+                            <button type="button" onclick="openEditModal({{ u.id }})" class="user-action user-action-approve">✅ Approve</button>
+                        {% endif %}
+                        <button type="button" onclick="deleteUser({{ u.id }}, '{{ u.username }}')" class="user-action user-action-delete">🗑️ Delete</button>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="user-details">
+                <div class="detail-item">
+                    <span class="detail-label">📧 Email:</span>
+                    <span class="detail-value">{{ u.email or '-' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">📅 Created:</span>
+                    <span class="detail-value">{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '-' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-label">📅 Last Login:</span>
+                    <span class="detail-value">{{ u.last_login.strftime('%Y-%m-%d %H:%M') if u.last_login else '-' }}</span>
+                </div>
+            </div>
+            {% if u.allowed_directories %}
+            <div class="detail-item">
+                <span class="detail-label">📁 Shared access:</span>
+                <span class="detail-value">{% if '*' in u.allowed_directories %}All shared directories{% else %}{{ u.allowed_directories|join(', ') }}{% endif %}</span>
+            </div>
+            {% else %}
+            <div class="detail-item">
+                <span class="detail-label">📁 Shared access:</span>
+                <span class="detail-value">No shared directories granted</span>
+            </div>
+            {% endif %}
+            {% set storage = user_storage.get(u.username) %}
+            <div class="user-storage">
+                <div class="user-storage-header">
+                    <span>💾 Private storage</span>
+                    <span>{{ storage.used_human }} of {{ user_storage_limit_human }} ({{ storage.percent }}%)</span>
+                </div>
+                <div class="storage-progress" role="progressbar" aria-label="{{ u.username }} storage usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ storage.percent }}">
+                    <div class="storage-progress-fill" style="width: {{ storage.percent }}%;"></div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+
+        {% if not paged_users %}
+        <div class="empty-folder">
+            <div class="empty-state-icon">🔎</div>
+            <p>No users matched your search.</p>
+        </div>
+        {% endif %}
+
+        {% if total_pages > 1 %}
+        <nav class="pagination" aria-label="User list pages">
+            {% if page > 1 %}
+                <a href="/admin?search={{ search|urlencode }}&page={{ page - 1 }}">← Previous</a>
+            {% else %}
+                <span class="disabled">← Previous</span>
+            {% endif %}
+            {% for page_number in page_numbers %}
+                {% if page_number == page %}
+                    <span class="active" aria-current="page">{{ page_number }}</span>
+                {% else %}
+                    <a href="/admin?search={{ search|urlencode }}&page={{ page_number }}">{{ page_number }}</a>
+                {% endif %}
+            {% endfor %}
+            {% if page < total_pages %}
+                <a href="/admin?search={{ search|urlencode }}&page={{ page + 1 }}">Next →</a>
+            {% else %}
+                <span class="disabled">Next →</span>
+            {% endif %}
+        </nav>
+        {% endif %}
+        
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Add New User</div>
+            <form id="addUserForm" method="post" action="/admin/users/create">
+                <div class="form-group">
+                    <label>Username *</label>
+                    <input type="text" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email">
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name">
+                </div>
+                <div class="form-group">
+                    <label>Password *</label>
+                    <input type="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select name="role">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group checkbox-group">
+                    <input type="checkbox" name="is_active" value="true" checked>
+                    <label>Active</label>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-secondary" onclick="closeAddUserModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div id="editUserModal" class="modal edit-user-modal" role="dialog" aria-modal="true" aria-labelledby="edit-user-title">
+        <div class="modal-content">
+            <div class="edit-user-heading">
+                <div>
+                    <h2 id="edit-user-title">Edit User</h2>
+                    <p>Manage account details, access, and approval.</p>
+                </div>
+                <button type="button" class="modal-close" onclick="closeEditModal()" aria-label="Close edit user dialog">×</button>
+            </div>
+            <form id="editUserForm" class="edit-user-form" method="post">
+                <div class="edit-user-grid">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="full_name" id="edit_full_name">
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" name="email" id="edit_email">
+                </div>
+                <div class="form-group">
+                    <label>Role</label>
+                    <select name="role" id="edit_role">
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+                <div class="form-group edit-approval">
+                    <input type="checkbox" name="is_active" id="edit_is_active" value="true">
+                    <label for="edit_is_active">Approved and active</label>
+                </div>
+                </div>
+                <fieldset class="shared-access-panel">
+                    <legend class="shared-access-title">Shared directory access</legend>
+                    <p class="shared-access-help">Choose broad access or grant access only to selected folders.</p>
+                    <div class="access-options">
+                    <label class="access-option">
+                        <input type="radio" name="shared_access_mode" value="all" id="access_all" onchange="updateSharedAccessSelection()">
+                        Read access to all shared directories
+                    </label>
+                    <label class="access-option">
+                        <input type="radio" name="shared_access_mode" value="selected" id="access_selected" checked onchange="updateSharedAccessSelection()">
+                        Read access to selected shared directories
+                    </label>
+                    </div>
+                    <div class="directories-list" id="edit_directories">
+                        {% for dir in directories %}
+                        <label class="dir-checkbox">
+                            <input type="checkbox" name="directories" value="{{ dir }}">
+                            {{ dir }}
+                        </label>
+                        {% endfor %}
+                    </div>
+                </fieldset>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div id="passwordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Change Password</div>
+            <form id="passwordForm" method="post">
+                <div class="form-group">
+                    <label>New Password</label>
+                    <input type="password" name="new_password" required>
+                    <small>Minimum 4 characters</small>
+                </div>
+                <div class="form-group">
+                    <label>Confirm Password</label>
+                    <input type="password" name="confirm_password" required>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn-secondary" onclick="closePasswordModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Change Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Add User Modal
+        function openAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'flex';
+        }
+        
+        function closeAddUserModal() {
+            document.getElementById('addUserModal').style.display = 'none';
+        }
+        
+        // Edit User Modal
+        function openEditModal(userId) {
+            // Fetch user data via AJAX
+            fetch(`/admin/api/users/${userId}`)
+                .then(response => response.json())
+                .then(user => {
+                    document.getElementById('edit_full_name').value = user.full_name || '';
+                    document.getElementById('edit_email').value = user.email || '';
+                    document.getElementById('edit_role').value = user.role || 'user';
+                    document.getElementById('edit_is_active').checked = user.is_active;
+                    const hasAllDirectoryAccess = user.allowed_directories && user.allowed_directories.includes('*');
+                    document.getElementById(hasAllDirectoryAccess ? 'access_all' : 'access_selected').checked = true;
+                    
+                    // Set directories
+                    const dirCheckboxes = document.querySelectorAll('#edit_directories input');
+                    dirCheckboxes.forEach(cb => {
+                        cb.checked = user.allowed_directories && user.allowed_directories.includes(cb.value);
+                    });
+                    updateSharedAccessSelection();
+                    
+                    const form = document.getElementById('editUserForm');
+                    form.action = `/admin/users/${userId}/update`;
+                    document.getElementById('editUserModal').style.display = 'flex';
+                })
+                .catch(error => {
+                    console.error('Error fetching user:', error);
+                    alert('Error loading user data');
+                });
+        }
+        
+        function closeEditModal() {
+            document.getElementById('editUserModal').style.display = 'none';
+        }
+
+        function updateSharedAccessSelection() {
+            const selectedOnly = document.getElementById('access_selected').checked;
+            document.querySelectorAll('#edit_directories input').forEach(cb => {
+                cb.disabled = !selectedOnly;
+            });
+            document.getElementById('edit_directories').style.opacity = selectedOnly ? '1' : '0.5';
+        }
+        
+        // Password Modal
+        let currentUserId = null;
+        
+        function openPasswordModal(userId, username) {
+            currentUserId = userId;
+            document.getElementById('passwordModal').style.display = 'flex';
+            document.getElementById('passwordForm').action = `/admin/users/${userId}/change-password`;
+        }
+        
+        function closePasswordModal() {
+            document.getElementById('passwordModal').style.display = 'none';
+            document.getElementById('passwordForm').reset();
+        }
+        
+        // Handle password form submission
+        document.getElementById('passwordForm').addEventListener('submit', function(e) {
+            const newPass = this.querySelector('input[name="new_password"]').value;
+            const confirmPass = this.querySelector('input[name="confirm_password"]').value;
+            
+            if (newPass !== confirmPass) {
+                e.preventDefault();
+                alert('Passwords do not match!');
+                return false;
+            }
+            
+            if (newPass.length < 4) {
+                e.preventDefault();
+                alert('Password must be at least 4 characters long!');
+                return false;
+            }
+        });
+        
+        // Toggle user status
+        function toggleUserStatus(userId) {
+            if (confirm('Are you sure you want to change this user\'s status?')) {
+                const form = document.createElement('form');
+                form.method = 'post';
+                form.action = `/admin/users/${userId}/toggle-status`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+        // Delete user
+        function deleteUser(userId, username) {
+            if (confirm(`Are you sure you want to delete user "${username}"? This action cannot be undone!`)) {
+                const form = document.createElement('form');
+                form.method = 'post';
+                form.action = `/admin/users/${userId}/delete`;
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+        
+        // Close modals when clicking outside
+        window.onclick = function(event) {
+            const addModal = document.getElementById('addUserModal');
+            const editModal = document.getElementById('editUserModal');
+            const passModal = document.getElementById('passwordModal');
+            
+            if (event.target === addModal) closeAddUserModal();
+            if (event.target === editModal) closeEditModal();
+            if (event.target === passModal) closePasswordModal();
+        }
+    </script>
+</body>
+</html>

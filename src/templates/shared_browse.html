@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shared Files - TeamDrive</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script src="/static/js/theme.js" defer></script>
+</head>
+<body data-subpath="{{ subpath }}">
+  <a class="global-logo" href="/" aria-label="Go to TeamDrive home page"><img class="app-logo-image" src="/logo" alt="TeamDrive logo" onerror="this.parentElement.remove()"></a>
+  <div class="login-card" style="max-width: 1000px; width: 100%;">
+    <div class="header">
+      <h1 style="margin: 0;">🌐 Shared Files</h1>
+      <div class="user-info">
+        <span>👋 <span class="user-name">{{ user }}</span></span>
+        <a href="/" class="create-btn" style="background: var(--primary-1); color: white; width: auto; padding: 6px 15px;">Home</a>
+        <a href="/logout" class="logout-btn">Logout</a>
+      </div>
+    </div>
+
+    <p>Shared files are available only to approved users with access granted by an administrator. Administrators can manage files and folders here.</p>
+    <div class="current-path">📍 /files{% if subpath %}/{{ subpath }}{% endif %}</div>
+
+    {% if is_admin %}
+      <div class="shared-actions">
+        <form class="shared-upload-form" action="/shared/upload" method="post" enctype="multipart/form-data">
+          <input type="file" name="file" required>
+          <input type="hidden" name="subpath" value="{{ subpath }}">
+          <button type="submit" class="browse-btn shared-upload-button">📤 Upload File</button>
+        </form>
+        <form class="shared-folder-form" action="/shared/create-folder" method="post">
+          <input type="text" name="folder_name" placeholder="New folder name" required>
+          <input type="hidden" name="subpath" value="{{ subpath }}">
+          <button type="submit" class="browse-btn shared-folder-button">📁 Create Folder</button>
+        </form>
+      </div>
+    {% endif %}
+
+    {% if items %}
+      <div class="directories-grid">
+        {% for item in items %}
+          <div class="directory-card">
+            <div class="directory-icon">{% if item.is_dir %}📁{% else %}📄{% endif %}</div>
+            <div class="directory-name">{{ item.name }}</div>
+            {% if item.is_parent %}
+              <a href="/shared{% if item.path %}?subpath={{ item.path }}{% endif %}" class="browse-btn">↑ Go Up</a>
+            {% elif item.is_dir %}
+              <div class="file-meta">Folder</div>
+              <a href="/shared?subpath={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" class="browse-btn">Open →</a>
+              {% if is_admin %}
+                <button type="button" class="browse-btn" style="margin-top: 10px;" data-item-name="{{ item.name }}" onclick="renameSharedItem(this)">✏️ Rename</button>
+              {% endif %}
+            {% else %}
+              <div class="file-meta">{{ item.size_human }} • {{ item.modified }}</div>
+              <a href="/shared/download?file_path={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" class="browse-btn">⬇ Download</a>
+              {% if is_admin %}
+                <button type="button" class="browse-btn" style="margin-top: 10px;" data-item-name="{{ item.name }}" onclick="renameSharedItem(this)">✏️ Rename</button>
+                <form action="/shared/delete" method="post" style="margin-top: 10px;" onsubmit="return confirm('Delete this file?');">
+                  <input type="hidden" name="item_name" value="{{ item.name }}">
+                  <input type="hidden" name="subpath" value="{{ subpath }}">
+                  <button type="submit" class="browse-btn" style="background: var(--danger-1); color: white;">🗑 Delete</button>
+                </form>
+              {% endif %}
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-folder"><div class="empty-state-icon">📂</div><p>No shared files yet.</p></div>
+    {% endif %}
+  </div>
+  {% if is_admin %}
+  <script>
+    function renameSharedItem(button) {
+      const itemName = button.dataset.itemName;
+      const newName = window.prompt('New name:', itemName);
+      if (newName === null || newName.trim() === '' || newName === itemName) return;
+
+      const form = document.createElement('form');
+      form.method = 'post';
+      form.action = '/shared/rename';
+      for (const [name, value] of Object.entries({
+        item_name: itemName,
+        new_name: newName.trim(),
+        subpath: document.body.dataset.subpath
+      })) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+      }
+      document.body.appendChild(form);
+      form.submit();
+    }
+  </script>
+  {% endif %}
+</body>
+</html>

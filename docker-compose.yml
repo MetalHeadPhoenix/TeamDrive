@@ -1,0 +1,21 @@
+services:
+  teamdrive:
+    build: .
+    ports:
+      - "8000:8000"
+    env_file:
+      - src/.env
+    environment:
+      DATABASE_URL: sqlite:////app/data/file_manager.db
+      USER_FILES_DIR: /data/private_files
+      SHARED_FILES_DIR: /data/shared_files
+      LOG_DIR: /app/logs
+    volumes:
+      - ./private_files:/data/private_files
+      - ./shared_files:/data/shared_files
+      - ./logs:/app/logs
+      - app_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  app_data:

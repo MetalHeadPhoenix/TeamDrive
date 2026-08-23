@@ -1,0 +1,10 @@
+fastapi==0.136.1
+uvicorn[standard]==0.46.0
+jinja2==3.1.6
+python-multipart==0.0.22
+pydantic-settings==2.13.1
+python-dotenv==1.2.2
+sqlalchemy==2.0.48
+bcrypt==5.0.0
+python-jose[cryptography]==3.5.0
+psycopg2-binary==2.9.11

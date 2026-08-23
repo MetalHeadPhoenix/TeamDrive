@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unable to preview {{ file_name }}</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script src="/static/js/theme.js" defer></script>
+</head>
+<body>
+  <a class="global-logo" href="/" aria-label="Go to TeamDrive home page"><img class="app-logo-image" src="/logo" alt="TeamDrive logo" onerror="this.parentElement.remove()"></a>
+  <div class="login-card">
+    <h1>Preview unavailable</h1>
+    <p>{{ error }}</p>
+    <a class="create-btn" href="/download/{{ username }}?file_path={{ file_path }}">Download file</a>
+    <a class="create-btn" style="margin-top: 10px;" href="/browse/{{ username }}">Back to files</a>
+  </div>
+</body>
+</html>

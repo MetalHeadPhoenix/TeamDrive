@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ file_name }} - File Viewer</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <script src="/static/js/theme.js" defer></script>
+    <style>
+        .file-header {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .file-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .info-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .info-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .content-viewer {
+            background: #f8f9fa;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .content-header {
+            background: #e9ecef;
+            padding: 10px 15px;
+            font-size: 12px;
+            font-family: monospace;
+            color: #666;
+        }
+        
+        pre {
+            margin: 0;
+            padding: 20px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            background: white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <a class="global-logo" href="/" aria-label="Go to TeamDrive home page"><img class="app-logo-image" src="/logo" alt="TeamDrive logo" onerror="this.parentElement.remove()"></a>
+    <div class="login-card" style="max-width: 1200px; width: 100%;">
+        <div class="header">
+            <h1 style="margin: 0;">📄 {{ file_name }}</h1>
+            <div class="user-info">
+                <span>👋 <span class="user-name">{{ user }}</span></span>
+                <a href="/browse/{{ username }}" class="btn btn-secondary btn-sm">Back to Files</a>
+                <a href="/download/{{ username }}?file_path={{ file_path }}" class="btn btn-primary btn-sm">Download</a>
+                <a href="/logout" class="logout-btn">Logout</a>
+            </div>
+        </div>
+
+        <div class="file-header">
+            <h3>File Information</h3>
+            <div class="file-info">
+                <div class="info-item">
+                    <div class="info-label">File Name</div>
+                    <div class="info-value">{{ file_info.name }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Size</div>
+                    <div class="info-value">{{ file_info.size_human }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Type</div>
+                    <div class="info-value">{{ file_info.extension or 'Text' }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Modified</div>
+                    <div class="info-value">{{ file_info.modified }}</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-viewer">
+            <div class="content-header">File Content</div>
+            <pre>{{ content }}</pre>
+        </div>
+
+        <div class="action-buttons">
+            <a href="/browse/{{ username }}" class="btn btn-secondary">← Back to Files</a>
+            <a href="/download/{{ username }}?file_path={{ file_path }}" class="btn btn-primary">⬇ Download</a>
+        </div>
+        
+        <div class="footer">
+            <p>🔐 Text File Viewer</p>
+        </div>
+    </div>
+</body>
+</html>

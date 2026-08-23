@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login - TeamDrive</title>
+  <link rel="stylesheet" href="/static/css/styles.css">
+  <script src="/static/js/theme.js" defer></script>
+  <style>
+    .success-message {
+      background: var(--success-soft);
+      color: var(--success-1);
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      text-align: center;
+      border-left: 4px solid var(--success-1);
+      font-size: 14px;
+    }
+    
+    .error-message {
+      background: var(--danger-soft);
+      color: var(--danger-1);
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 20px;
+      text-align: center;
+      border-left: 4px solid var(--danger-1);
+      font-size: 14px;
+    }
+
+    .login-logo {
+      display: block;
+      width: auto;
+      max-width: 180px;
+      max-height: 100px;
+      margin: 0 auto 20px;
+      object-fit: contain;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <img class="app-logo-image login-logo" src="/logo" alt="TeamDrive logo" onerror="this.remove()">
+    <h1>Welcome to TeamDrive</h1>
+    <p>Please log in to your account</p>
+
+    {% if success %}
+    <div class="success-message">
+      ✓ {{ success }}
+    </div>
+    {% endif %}
+
+    {% if error %}
+    <div class="error-message">
+      ✗ {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="post" action="/login">
+      <div class="form-group">
+        <input name="username" type="text" placeholder="Username" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <input name="password" type="password" placeholder="Password" required>
+      </div>
+
+      <button type="submit" class="login-btn">Login</button>
+    </form>
+
+    <div class="divider">
+      <span>or</span>
+    </div>
+
+    <a href="/signup" class="create-btn">Create New Account</a>
+  </div>
+</body>
+</html>

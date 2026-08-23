@@ -1,0 +1,29 @@
+# Python bytecode and test/tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+venv/
+.venv/
+
+# Local configuration and databases
+src/.env
+*.db
+*.sqlite
+*.sqlite3
+logs/*
+!logs/.gitkeep
+
+# TeamDrive storage content is runtime data, not source code.
+private_files/*
+!private_files/.gitkeep
+shared_files/*
+!shared_files/.gitkeep
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
