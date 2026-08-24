@@ -592,49 +592,46 @@ input[type="file"]::-webkit-file-upload-button {
 /* ========================================
    7. BUTTON SYSTEM
    ======================================== */
-/* Base Button */
-.btn {
+/* Shared foundation. Legacy button classes are included so existing pages stay consistent. */
+:is(.btn, .btn-primary, .btn-secondary, .btn-success, .btn-danger, .login-btn, .create-btn, .admin-btn, .logout-btn, .browse-btn, .btn-action, .file-action-btn, .add-user-btn, button[type="submit"]) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-sm);
-  padding: 12px 24px;
-  border: none;
-  border-radius: var(--border-radius-md);
+  gap: 8px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 9px;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 650;
+  line-height: 1.2;
   cursor: pointer;
-  transition: all var(--transition-normal);
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
   text-decoration: none;
   text-align: center;
   font-family: inherit;
-  position: relative;
-  overflow: hidden;
+  box-sizing: border-box;
 }
 
-.btn::before {
-  content: '';
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 0;
-  height: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  transform: translate(-50%, -50%);
-  transition: width 0.6s, height 0.6s;
+:is(.btn, .btn-primary, .btn-secondary, .btn-success, .btn-danger, .login-btn, .create-btn, .admin-btn, .logout-btn, .browse-btn, .btn-action, .file-action-btn, .add-user-btn, button[type="submit"]):hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-sm);
 }
 
-.btn:active::before {
-  width: 300px;
-  height: 300px;
+:is(.btn, .btn-primary, .btn-secondary, .btn-success, .btn-danger, .login-btn, .create-btn, .admin-btn, .logout-btn, .browse-btn, .btn-action, .file-action-btn, .add-user-btn, button[type="submit"]):active {
+  transform: translateY(0);
+  box-shadow: none;
+}
+
+:is(.btn, .btn-primary, .btn-secondary, .btn-success, .btn-danger, .login-btn, .create-btn, .admin-btn, .logout-btn, .browse-btn, .btn-action, .file-action-btn, .add-user-btn, button[type="submit"]):focus-visible {
+  outline: 3px solid var(--primary-soft);
+  outline-offset: 2px;
 }
 
 .btn-primary {
   background: var(--primary-gradient);
   color: var(--text-white);
-  width: 100%;
-  font-size: 16px;
+  border-color: transparent;
 }
 
 .btn-primary:hover {
@@ -645,7 +642,7 @@ input[type="file"]::-webkit-file-upload-button {
 .btn-secondary {
   background: var(--bg-light);
   color: var(--primary-1);
-  border: 2px solid var(--border-color);
+  border-color: var(--border-color);
 }
 
 .btn-secondary:hover {
@@ -710,43 +707,23 @@ input[type="file"]::-webkit-file-upload-button {
   flex: 1;
 }
 
-/* Login Button (legacy support) */
+/* Primary actions */
 .login-btn,
-button[type="submit"] {
-  width: 100%;
-  padding: 12px;
+button[type="submit"],
+.btn-action,
+.browse-btn {
   background: var(--primary-gradient);
   color: var(--text-white);
-  border: none;
-  border-radius: var(--border-radius-md);
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  font-family: inherit;
 }
 
-.login-btn:hover,
-button[type="submit"]:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-}
+.login-btn { width: 100%; font-size: 16px; }
 
 /* Create Account Button */
 .create-btn {
   width: 100%;
-  padding: 8px 20px;
   background: var(--bg-light);
   color: var(--primary-1);
-  border: 2px solid var(--border-color);
-  border-radius: var(--border-radius-md);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all var(--transition-normal);
-  text-decoration: none;
-  text-align: center;
-  display: inline-block;
+  border-color: var(--border-color);
 }
 
 .create-btn:hover {
@@ -757,17 +734,7 @@ button[type="submit"]:hover {
 /* Admin & Logout Buttons */
 .admin-btn,
 .logout-btn {
-  padding: 8px 20px;
-  text-decoration: none;
-  border-radius: var(--border-radius-sm);
-  font-size: 14px;
-  font-weight: 500;
-  transition: all var(--transition-normal);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-sm);
   min-width: 110px;
-  justify-content: center;
 }
 
 .admin-btn {
@@ -789,24 +756,12 @@ button[type="submit"]:hover {
   box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
 }
 
-/* Browse Button */
-.browse-btn {
-  background: var(--primary-gradient);
-  color: var(--text-white);
-  padding: 10px 20px;
-  text-decoration: none;
-  border-radius: var(--border-radius-sm);
-  display: inline-block;
-  font-size: 14px;
-  font-weight: 500;
-  text-align: center;
-  width: 100%;
-  transition: all var(--transition-normal);
-}
+.browse-btn { width: 100%; }
 
-.browse-btn:hover {
-  box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-}
+/* Compact actions used in toolbars and file cards. */
+.btn-sm, .file-action-btn { min-height: 34px; padding: 7px 10px; font-size: 12px; }
+.btn-md { min-height: 40px; }
+.btn-lg { min-height: 48px; font-size: 16px; }
 
 .directory-search {
   display: flex;
