@@ -6,6 +6,135 @@
   <title>Shared Files - TeamDrive</title>
   <link rel="stylesheet" href="/static/css/styles.css">
   <script src="/static/js/theme.js" defer></script>
+  <style>
+    .shared-directory-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .shared-directory-actions form { margin: 0; }
+
+    .shared-directory-action {
+      display: inline-flex;
+      width: 100%;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .shared-directory-action:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .shared-directory-action:focus-visible {
+      outline: 3px solid var(--primary-soft);
+      outline-offset: 2px;
+    }
+
+    .shared-directory-open {
+      background: #2563eb;
+      color: var(--text-white);
+    }
+
+    .shared-directory-open:hover { background: #1d4ed8; }
+
+    .shared-directory-rename {
+      background: #ecfeff;
+      border-color: #67e8f9;
+      color: #0f766e;
+    }
+
+    .shared-directory-rename:hover {
+      background: #cffafe;
+      border-color: #14b8a6;
+    }
+
+    .shared-directory-delete {
+      background: #fff1f2;
+      border-color: #fda4af;
+      color: #be123c;
+    }
+
+    .shared-directory-delete:hover {
+      background: #e11d48;
+      color: var(--text-white);
+    }
+
+    html[data-theme="dark"] .shared-directory-open { background: #3b82f6; }
+    html[data-theme="dark"] .shared-directory-open:hover { background: #60a5fa; }
+    html[data-theme="dark"] .shared-directory-rename {
+      background: #153d3a;
+      border-color: #2dd4bf;
+      color: #99f6e4;
+    }
+    html[data-theme="dark"] .shared-directory-rename:hover { background: #1d514d; }
+    html[data-theme="dark"] .shared-directory-delete {
+      background: #4a252b;
+      border-color: #fb7185;
+      color: #fecdd3;
+    }
+    html[data-theme="dark"] .shared-directory-delete:hover { background: #e11d48; }
+
+    .shared-file-actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .shared-file-actions form { margin: 0; }
+
+    .shared-file-action {
+      display: inline-flex;
+      width: 100%;
+      min-height: 38px;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      border: 1px solid transparent;
+      border-radius: 9px;
+      font: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1;
+      text-decoration: none;
+      cursor: pointer;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .shared-file-action:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .shared-file-action:focus-visible { outline: 3px solid var(--primary-soft); outline-offset: 2px; }
+    .shared-file-download { background: #2563eb; color: var(--text-white); }
+    .shared-file-download:hover { background: #1d4ed8; }
+    .shared-file-rename { background: #ecfeff; border-color: #67e8f9; color: #0f766e; }
+    .shared-file-rename:hover { background: #cffafe; border-color: #14b8a6; }
+    .shared-file-delete { background: #fff1f2; border-color: #fda4af; color: #be123c; }
+    .shared-file-delete:hover { background: #e11d48; color: var(--text-white); }
+
+    html[data-theme="dark"] .shared-file-download { background: #3b82f6; }
+    html[data-theme="dark"] .shared-file-download:hover { background: #60a5fa; }
+    html[data-theme="dark"] .shared-file-rename { background: #153d3a; border-color: #2dd4bf; color: #99f6e4; }
+    html[data-theme="dark"] .shared-file-rename:hover { background: #1d514d; }
+    html[data-theme="dark"] .shared-file-delete { background: #4a252b; border-color: #fb7185; color: #fecdd3; }
+    html[data-theme="dark"] .shared-file-delete:hover { background: #e11d48; }
+  </style>
 </head>
 <body data-subpath="{{ subpath }}">
   <a class="global-logo" href="/" aria-label="Go to TeamDrive home page"><img class="app-logo-image" src="/logo" alt="TeamDrive logo" onerror="this.parentElement.remove()"></a>
@@ -47,21 +176,30 @@
               <a href="/shared{% if item.path %}?subpath={{ item.path }}{% endif %}" class="browse-btn">↑ Go Up</a>
             {% elif item.is_dir %}
               <div class="file-meta">Folder</div>
-              <a href="/shared?subpath={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" class="browse-btn">Open →</a>
-              {% if is_admin %}
-                <button type="button" class="browse-btn" style="margin-top: 10px;" data-item-name="{{ item.name }}" onclick="renameSharedItem(this)">✏️ Rename</button>
-              {% endif %}
-            {% else %}
-              <div class="file-meta">{{ item.size_human }} • {{ item.modified }}</div>
-              <a href="/shared/download?file_path={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" class="browse-btn">⬇ Download</a>
-              {% if is_admin %}
-                <button type="button" class="browse-btn" style="margin-top: 10px;" data-item-name="{{ item.name }}" onclick="renameSharedItem(this)">✏️ Rename</button>
-                <form action="/shared/delete" method="post" style="margin-top: 10px;" onsubmit="return confirm('Delete this file?');">
+              <div class="shared-directory-actions">
+                <a href="/shared?subpath={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" class="shared-directory-action shared-directory-open">Open →</a>
+                {% if is_admin %}
+                <button type="button" class="shared-directory-action shared-directory-rename" data-item-name="{{ item.name }}" onclick="renameSharedItem(this)">✏️ Rename</button>
+                <form action="/shared/delete" method="post" onsubmit="return confirm('Delete this folder and everything inside it? This cannot be undone.');">
                   <input type="hidden" name="item_name" value="{{ item.name }}">
                   <input type="hidden" name="subpath" value="{{ subpath }}">
-                  <button type="submit" class="browse-btn" style="background: var(--danger-1); color: white;">🗑 Delete</button>
+                  <button type="submit" class="shared-directory-action shared-directory-delete">🗑 Delete</button>
                 </form>
-              {% endif %}
+                {% endif %}
+              </div>
+            {% else %}
+              <div class="file-meta">{{ item.size_human }} • {{ item.modified }}</div>
+              <div class="shared-file-actions">
+                <a href="/shared/download?file_path={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" class="shared-file-action shared-file-download">⬇ Download</a>
+                {% if is_admin %}
+                <button type="button" class="shared-file-action shared-file-rename" data-item-name="{{ item.name }}" onclick="renameSharedItem(this)">✏️ Rename</button>
+                <form action="/shared/delete" method="post" onsubmit="return confirm('Delete this file?');">
+                  <input type="hidden" name="item_name" value="{{ item.name }}">
+                  <input type="hidden" name="subpath" value="{{ subpath }}">
+                  <button type="submit" class="shared-file-action shared-file-delete">🗑 Delete</button>
+                </form>
+                {% endif %}
+              </div>
             {% endif %}
           </div>
         {% endfor %}

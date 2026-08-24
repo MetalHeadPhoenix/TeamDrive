@@ -225,19 +225,19 @@ async def upload_shared_file(
 
 
 @router.post("/shared/delete")
-async def delete_shared_file(
+async def delete_shared_item(
     request: Request,
     item_name: str = Form(...),
     subpath: str = Form(""),
 ):
-    """Allow administrators to remove a file from the shared directory."""
+    """Allow administrators to remove a file or directory from shared storage."""
     current_user = get_current_user_from_cookie(request)
     if not current_user:
         return RedirectResponse(url="/login", status_code=303)
     if not current_user.is_admin:
         raise HTTPException(403, "Admin privileges required")
 
-    # This endpoint intentionally accepts a single file name, never a path.
+    # This endpoint intentionally accepts a single item name, never a path.
     if item_name in {"", ".", ".."} or Path(item_name).name != item_name:
         raise HTTPException(400, "Invalid filename")
 
@@ -247,13 +247,15 @@ async def delete_shared_file(
         raise HTTPException(404, "Folder not found")
 
     target = safe_join(parent_dir, item_name)
-    if not target.is_file():
-        raise HTTPException(404, "File not found")
-
     try:
-        target.unlink()
+        if target.is_file():
+            target.unlink()
+        elif target.is_dir():
+            shutil.rmtree(target)
+        else:
+            raise HTTPException(404, "File or folder not found")
     except OSError as error:
-        raise HTTPException(500, f"Error deleting file: {error}")
+        raise HTTPException(500, f"Error deleting file or folder: {error}")
 
     redirect_url = "/shared"
     if subpath:

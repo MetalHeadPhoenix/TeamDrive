@@ -218,6 +218,123 @@
             color: var(--text-light);
             margin: 8px 0 18px;
         }
+
+        .private-directory-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .private-directory-actions button {
+            font-family: inherit;
+        }
+
+        .private-directory-action {
+            display: inline-flex;
+            width: 100%;
+            min-height: 38px;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .private-directory-action:hover {
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .private-directory-action:focus-visible {
+            outline: 3px solid var(--primary-soft);
+            outline-offset: 2px;
+        }
+
+        .private-directory-open { background: #2563eb; color: var(--text-white); }
+        .private-directory-open:hover { background: #1d4ed8; }
+
+        .private-directory-rename {
+            background: #ecfeff;
+            border-color: #67e8f9;
+            color: #0f766e;
+        }
+        .private-directory-rename:hover { background: #cffafe; border-color: #14b8a6; }
+
+        .private-directory-delete {
+            background: #fff1f2;
+            border-color: #fda4af;
+            color: #be123c;
+        }
+        .private-directory-delete:hover { background: #e11d48; color: var(--text-white); }
+
+        html[data-theme="dark"] .private-directory-open { background: #3b82f6; }
+        html[data-theme="dark"] .private-directory-open:hover { background: #60a5fa; }
+        html[data-theme="dark"] .private-directory-rename {
+            background: #153d3a;
+            border-color: #2dd4bf;
+            color: #99f6e4;
+        }
+        html[data-theme="dark"] .private-directory-rename:hover { background: #1d514d; }
+        html[data-theme="dark"] .private-directory-delete {
+            background: #4a252b;
+            border-color: #fb7185;
+            color: #fecdd3;
+        }
+        html[data-theme="dark"] .private-directory-delete:hover { background: #e11d48; }
+
+        .private-file-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .private-file-action {
+            display: inline-flex;
+            width: 100%;
+            min-height: 38px;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            box-sizing: border-box;
+            padding: 8px 10px;
+            border: 1px solid transparent;
+            border-radius: 9px;
+            font: inherit;
+            font-size: 12px;
+            font-weight: 700;
+            line-height: 1;
+            text-decoration: none;
+            cursor: pointer;
+            transition: transform var(--transition-fast), box-shadow var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+        }
+
+        .private-file-action:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+        .private-file-action:focus-visible { outline: 3px solid var(--primary-soft); outline-offset: 2px; }
+        .private-file-view, .private-file-download { background: #2563eb; color: var(--text-white); }
+        .private-file-view:hover, .private-file-download:hover { background: #1d4ed8; }
+        .private-file-rename { background: #ecfeff; border-color: #67e8f9; color: #0f766e; }
+        .private-file-rename:hover { background: #cffafe; border-color: #14b8a6; }
+        .private-file-delete { background: #fff1f2; border-color: #fda4af; color: #be123c; }
+        .private-file-delete:hover { background: #e11d48; color: var(--text-white); }
+
+        html[data-theme="dark"] .private-file-view,
+        html[data-theme="dark"] .private-file-download { background: #3b82f6; }
+        html[data-theme="dark"] .private-file-view:hover,
+        html[data-theme="dark"] .private-file-download:hover { background: #60a5fa; }
+        html[data-theme="dark"] .private-file-rename { background: #153d3a; border-color: #2dd4bf; color: #99f6e4; }
+        html[data-theme="dark"] .private-file-rename:hover { background: #1d514d; }
+        html[data-theme="dark"] .private-file-delete { background: #4a252b; border-color: #fb7185; color: #fecdd3; }
+        html[data-theme="dark"] .private-file-delete:hover { background: #e11d48; }
         
         /* Upload Queue */
         .upload-queue {
@@ -339,13 +456,13 @@
                             <div class="directory-name">{{ item.name }}</div>
                             {% if not item.is_parent %}
                                 <div class="file-meta">Folder</div>
-                                <a href="/browse/{{ username }}?subpath={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" 
-                                   class="browse-btn">Open →</a>
-                                <div class="file-actions">
+                                <div class="private-directory-actions">
+                                    <a href="/browse/{{ username }}?subpath={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" 
+                                       class="private-directory-action private-directory-open">Open →</a>
                                     <button onclick="showRenameModal('{{ item.name }}', 'folder', '{{ subpath }}')" 
-                                            class="file-action-btn action-rename">✏️ Rename</button>
+                                            class="private-directory-action private-directory-rename">✏️ Rename</button>
                                     <button onclick="confirmDelete('{{ item.name }}', 'folder', '{{ subpath }}')" 
-                                            class="file-action-btn action-delete">🗑️ Delete</button>
+                                            class="private-directory-action private-directory-delete">🗑️ Delete</button>
                                 </div>
                             {% else %}
                                 <a href="/browse/{{ username }}?subpath={{ item.path }}" 
@@ -371,17 +488,17 @@
                             </div>
                             <div class="directory-name">{{ item.name }}</div>
                             <div class="file-meta">{{ item.size_human if item.size_human else item.size }} B • {{ item.modified }}</div>
-                            <div class="file-actions">
+                            <div class="private-file-actions">
                                 {% if item.extension in ['.txt', '.py', '.js', '.html', '.css', '.json', '.xml', '.md'] %}
                                     <a href="/view/{{ username }}?file_path={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" 
-                                       class="file-action-btn action-view">👁️ View</a>
+                                       class="private-file-action private-file-view">👁️ View</a>
                                 {% endif %}
                                 <a href="/download/{{ username }}?file_path={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" 
-                                   class="file-action-btn action-download">⬇️ Download</a>
+                                   class="private-file-action private-file-download">⬇️ Download</a>
                                 <button onclick="showRenameModal('{{ item.name }}', 'file', '{{ subpath }}')" 
-                                        class="file-action-btn action-rename">✏️ Rename</button>
+                                        class="private-file-action private-file-rename">✏️ Rename</button>
                                 <button onclick="confirmDelete('{{ item.name }}', 'file', '{{ subpath }}')" 
-                                        class="file-action-btn action-delete">🗑️ Delete</button>
+                                        class="private-file-action private-file-delete">🗑️ Delete</button>
                             </div>
                         {% endif %}
                     </div>
