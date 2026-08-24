@@ -7,6 +7,7 @@ from pathlib import Path
 from src.config import (
     get_project_logo,
     get_shared_directory,
+    get_public_directory,
     get_user_directory,
     get_user_storage_limit_bytes,
     settings,
@@ -18,6 +19,7 @@ from src.utils.auth import (
     get_current_user,
     get_current_user_or_redirect,
     get_current_user_from_cookie
+    , is_guest_session
 )
 from src.services.directory_service import (
     get_file_info,
@@ -183,6 +185,112 @@ async def browse_shared(request: Request, subpath: str = "", search: str = ""):
             "request": request,
         },
     )
+
+
+@router.get("/public")
+async def browse_public(request: Request, subpath: str = "", search: str = ""):
+    """Browse public files as an approved user or restricted guest."""
+    current_user = get_current_user_from_cookie(request)
+    guest = is_guest_session(request)
+    if not current_user and not guest:
+        return RedirectResponse(url="/login", status_code=303)
+    public_dir = get_public_directory()
+    if subpath:
+        requested = safe_join(public_dir, subpath)
+        if not requested.exists():
+            raise HTTPException(404, "Path not found")
+        if requested.is_file():
+            return RedirectResponse(url=f"/public/download?file_path={subpath}", status_code=303)
+    search = search.strip()[:100]
+    return templates.TemplateResponse(
+        name="public_browse.html",
+        request=request,
+        context={
+            "items": search_directory_contents(public_dir, search) if search else list_directory_contents(public_dir, subpath),
+            "subpath": subpath,
+            "search": search,
+            "user": current_user.username if current_user else "Guest",
+            "is_guest": guest,
+            "is_admin": bool(current_user and current_user.is_admin),
+        },
+    )
+
+
+@router.get("/public/download")
+async def download_public(request: Request, file_path: str):
+    current_user = get_current_user_from_cookie(request)
+    if not current_user and not is_guest_session(request):
+        return RedirectResponse(url="/login", status_code=303)
+    file = safe_join(get_public_directory(), file_path)
+    if not file.is_file():
+        raise HTTPException(404, "File not found")
+    return FileResponse(file, filename=file.name)
+
+
+def require_public_admin(request: Request) -> User:
+    user = get_current_user_from_cookie(request)
+    if not user:
+        raise HTTPException(401, "Sign in as an administrator to manage public files")
+    if not user.is_admin:
+        raise HTTPException(403, "Admin privileges required")
+    return user
+
+
+@router.post("/public/upload")
+async def upload_public(request: Request, file: UploadFile = File(...), subpath: str = Form("")):
+    require_public_admin(request)
+    directory = safe_join(get_public_directory(), subpath) if subpath else get_public_directory()
+    name = (file.filename or "").replace("/", "").replace("\\", "").strip()
+    if not name or name in {".", ".."} or not directory.is_dir():
+        raise HTTPException(400, "Invalid upload destination or filename")
+    target = safe_join(directory, name)
+    if target.exists():
+        raise HTTPException(400, "An item with this name already exists")
+    try:
+        with target.open("wb") as output:
+            shutil.copyfileobj(file.file, output)
+    finally:
+        await file.close()
+    return RedirectResponse(url=f"/public?subpath={subpath}" if subpath else "/public", status_code=303)
+
+
+@router.post("/public/create-folder")
+async def create_public_folder(request: Request, folder_name: str = Form(...), subpath: str = Form("")):
+    require_public_admin(request)
+    name = folder_name.strip()
+    if not name or name in {".", ".."} or Path(name).name != name:
+        raise HTTPException(400, "Invalid folder name")
+    directory = safe_join(get_public_directory(), subpath) if subpath else get_public_directory()
+    target = safe_join(directory, name)
+    if not directory.is_dir() or target.exists():
+        raise HTTPException(400, "Folder already exists or destination is invalid")
+    target.mkdir()
+    return RedirectResponse(url=f"/public?subpath={subpath}" if subpath else "/public", status_code=303)
+
+
+@router.post("/public/delete")
+async def delete_public_item(request: Request, item_name: str = Form(...), subpath: str = Form("")):
+    require_public_admin(request)
+    if not item_name or item_name in {".", ".."} or Path(item_name).name != item_name:
+        raise HTTPException(400, "Invalid item name")
+    directory = safe_join(get_public_directory(), subpath) if subpath else get_public_directory()
+    target = safe_join(directory, item_name)
+    if target.is_file(): target.unlink()
+    elif target.is_dir(): shutil.rmtree(target)
+    else: raise HTTPException(404, "Item not found")
+    return RedirectResponse(url=f"/public?subpath={subpath}" if subpath else "/public", status_code=303)
+
+
+@router.post("/public/rename")
+async def rename_public_item(request: Request, item_name: str = Form(...), new_name: str = Form(...), subpath: str = Form("")):
+    require_public_admin(request)
+    if any(not name.strip() or name.strip() in {".", ".."} or Path(name.strip()).name != name.strip() for name in (item_name, new_name)):
+        raise HTTPException(400, "Invalid item name")
+    directory = safe_join(get_public_directory(), subpath) if subpath else get_public_directory()
+    source, destination = safe_join(directory, item_name.strip()), safe_join(directory, new_name.strip())
+    if not source.exists() or destination.exists(): raise HTTPException(400, "Source not found or destination already exists")
+    source.rename(destination)
+    return RedirectResponse(url=f"/public?subpath={subpath}" if subpath else "/public", status_code=303)
 
 
 @router.post("/shared/upload")

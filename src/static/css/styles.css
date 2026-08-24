@@ -773,6 +773,54 @@ button[type="submit"],
 .directory-search button, .directory-search a { width: auto; white-space: nowrap; }
 .search-results-summary { margin: 0 0 12px; color: var(--text-gray); font-size: 13px; }
 
+/* Public-file cards use the same compact action rhythm as private/shared cards. */
+body:has(.directory-search[action="/public"]) .directory-card > .browse-btn,
+body:has(.directory-search[action="/public"]) .directory-card > form .browse-btn {
+  min-height: 38px;
+  padding: 8px 10px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+body:has(.directory-search[action="/public"]) .directory-card > form {
+  margin-top: 8px !important;
+}
+
+body:has(.directory-search[action="/public"]) .directory-card > button.browse-btn {
+  background: #ecfeff;
+  border: 1px solid #67e8f9;
+  color: #0f766e;
+}
+
+/* Public Files reuses shared-file action class names. */
+.shared-directory-actions, .shared-file-actions { display:grid; grid-template-columns:repeat(auto-fit,minmax(88px,1fr)); gap:8px; margin-top:16px; }
+.shared-directory-actions form, .shared-file-actions form { margin:0; }
+.shared-directory-action, .shared-file-action { display:inline-flex; width:100%; min-height:38px; box-sizing:border-box; align-items:center; justify-content:center; gap:5px; padding:8px 10px; border:1px solid transparent; border-radius:9px; font:700 12px/1 inherit; text-decoration:none; cursor:pointer; transition:transform var(--transition-fast),box-shadow var(--transition-fast),background var(--transition-fast); }
+.shared-directory-action:hover, .shared-file-action:hover { transform:translateY(-1px); box-shadow:var(--shadow-sm); }
+.shared-directory-open, .shared-file-download { background:#2563eb; color:var(--text-white); }
+.shared-directory-open:hover, .shared-file-download:hover { background:#1d4ed8; }
+.shared-directory-rename, .shared-file-rename { background:#ecfeff; border-color:#67e8f9; color:#0f766e; }
+.shared-directory-rename:hover, .shared-file-rename:hover { background:#cffafe; border-color:#14b8a6; }
+.shared-directory-delete, .shared-file-delete { background:#fff1f2; border-color:#fda4af; color:#be123c; }
+.shared-directory-delete:hover, .shared-file-delete:hover { background:#e11d48; color:var(--text-white); }
+html[data-theme="dark"] .shared-directory-open, html[data-theme="dark"] .shared-file-download { background:#3b82f6; }
+html[data-theme="dark"] .shared-directory-open:hover, html[data-theme="dark"] .shared-file-download:hover { background:#60a5fa; }
+html[data-theme="dark"] .shared-directory-rename, html[data-theme="dark"] .shared-file-rename { background:#153d3a; border-color:#2dd4bf; color:#99f6e4; }
+html[data-theme="dark"] .shared-directory-rename:hover, html[data-theme="dark"] .shared-file-rename:hover { background:#1d514d; }
+html[data-theme="dark"] .shared-directory-delete, html[data-theme="dark"] .shared-file-delete { background:#4a252b; border-color:#fb7185; color:#fecdd3; }
+
+body:has(.directory-search[action="/public"]) .directory-card > button.browse-btn:hover {
+  background: #cffafe;
+  border-color: #14b8a6;
+}
+
+html[data-theme="dark"] body:has(.directory-search[action="/public"]) .directory-card > button.browse-btn {
+  background: #153d3a;
+  border-color: #2dd4bf;
+  color: #99f6e4;
+}
+
 /* ========================================
    8. MESSAGES & ALERTS
    ======================================== */

@@ -9,7 +9,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY src ./src
-RUN mkdir -p /app/data /app/logs /data/private_files /data/shared_files
+RUN mkdir -p /app/data /app/logs /data/private_files /data/shared_files /data/public_files
 
 EXPOSE 8000
 

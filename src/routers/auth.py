@@ -88,6 +88,15 @@ async def login(request: Request, username: str = Form(...), password: str = For
     return response
 
 
+@router.post("/login/guest")
+async def login_as_guest():
+    """Create a restricted session that can access Public Files only."""
+    token = create_access_token(data={"sub": "__guest__"}, expires_delta=timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES))
+    response = RedirectResponse(url="/public", status_code=303)
+    response.set_cookie("access_token", f"Bearer {token}", httponly=True, max_age=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60, secure=False, samesite="lax", path="/")
+    return response
+
+
 @router.get("/signup")
 async def signup_page(request: Request, error: str = None, success: str = None):
     """Signup page"""

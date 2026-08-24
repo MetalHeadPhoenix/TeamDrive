@@ -32,6 +32,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     USER_FILES_DIR: Path = Field(default=PROJECT_DIR / "private_files")
     SHARED_FILES_DIR: Path = Field(default=PROJECT_DIR / "shared_files")
+    PUBLIC_FILES_DIR: Path = Field(default=PROJECT_DIR / "public_files")
     USER_STORAGE_LIMIT_GB: float = Field(default=10)
     LOG_DIR: Path = Field(default=PROJECT_DIR / "logs")
     
@@ -111,6 +112,12 @@ def get_shared_directory() -> Path:
     """Get the directory whose contents are readable by every signed-in user."""
     settings.SHARED_FILES_DIR.mkdir(parents=True, exist_ok=True)
     return settings.SHARED_FILES_DIR
+
+
+def get_public_directory() -> Path:
+    """Get the read-only-to-guests public storage directory."""
+    settings.PUBLIC_FILES_DIR.mkdir(parents=True, exist_ok=True)
+    return settings.PUBLIC_FILES_DIR
 
 
 def get_user_storage_limit_bytes() -> int:

@@ -22,6 +22,8 @@ private_files/*
 !private_files/.gitkeep
 shared_files/*
 !shared_files/.gitkeep
+public_files/*
+!public_files/.gitkeep
 
 # Editor and operating-system files
 .vscode/

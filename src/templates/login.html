@@ -37,6 +37,14 @@
       margin: 0 auto 20px;
       object-fit: contain;
     }
+
+    .guest-login-form {
+      margin: 0 0 12px;
+    }
+
+    .guest-login-form .create-btn {
+      margin: 0;
+    }
   </style>
 </head>
 <body>
@@ -72,6 +80,10 @@
     <div class="divider">
       <span>or</span>
     </div>
+
+    <form class="guest-login-form" method="post" action="/login/guest">
+      <button type="submit" class="create-btn">Browse Public Files as Guest</button>
+    </form>
 
     <a href="/signup" class="create-btn">Create New Account</a>
   </div>

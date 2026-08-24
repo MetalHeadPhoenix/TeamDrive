@@ -95,6 +95,12 @@ def get_current_user_from_cookie(request: Request, db: Session = None) -> Option
     return user if user and user.is_active else None
 
 
+def is_guest_session(request: Request) -> bool:
+    """Return whether the request uses the limited public-files guest session."""
+    token = request.cookies.get("access_token")
+    return bool(token and decode_access_token(token) == "__guest__")
+
+
 def authenticate_user(username: str, password: str) -> Optional[dict]:
     user = User.get_by_username(username)
 
