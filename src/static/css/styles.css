@@ -808,6 +808,16 @@ button[type="submit"]:hover {
   box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
 }
 
+.directory-search {
+  display: flex;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.directory-search input { flex: 1; min-width: 0; }
+.directory-search button, .directory-search a { width: auto; white-space: nowrap; }
+.search-results-summary { margin: 0 0 12px; color: var(--text-gray); font-size: 13px; }
+
 /* ========================================
    8. MESSAGES & ALERTS
    ======================================== */

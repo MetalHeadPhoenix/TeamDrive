@@ -150,6 +150,12 @@
 
     <p>Shared files are available only to approved users with access granted by an administrator. Administrators can manage files and folders here.</p>
     <div class="current-path">📍 /files{% if subpath %}/{{ subpath }}{% endif %}</div>
+    <form class="directory-search" method="get" action="/shared">
+      <input type="search" name="search" value="{{ search }}" placeholder="Search files and folders">
+      <button type="submit" class="browse-btn">Search</button>
+      {% if search %}<a href="/shared" class="browse-btn shared-folder-button">Clear</a>{% endif %}
+    </form>
+    {% if search %}<p class="search-results-summary">Search results for “{{ search }}”</p>{% endif %}
 
     {% if is_admin %}
       <div class="shared-actions">
@@ -177,12 +183,12 @@
             {% elif item.is_dir %}
               <div class="file-meta">Folder</div>
               <div class="shared-directory-actions">
-                <a href="/shared?subpath={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" class="shared-directory-action shared-directory-open">Open →</a>
+                <a href="/shared?subpath={{ item.path }}" class="shared-directory-action shared-directory-open">Open →</a>
                 {% if is_admin %}
-                <button type="button" class="shared-directory-action shared-directory-rename" data-item-name="{{ item.name }}" onclick="renameSharedItem(this)">✏️ Rename</button>
+                <button type="button" class="shared-directory-action shared-directory-rename" data-item-name="{{ item.name }}" data-item-subpath="{{ item.parent_path }}" onclick="renameSharedItem(this)">✏️ Rename</button>
                 <form action="/shared/delete" method="post" onsubmit="return confirm('Delete this folder and everything inside it? This cannot be undone.');">
                   <input type="hidden" name="item_name" value="{{ item.name }}">
-                  <input type="hidden" name="subpath" value="{{ subpath }}">
+                  <input type="hidden" name="subpath" value="{{ item.parent_path }}">
                   <button type="submit" class="shared-directory-action shared-directory-delete">🗑 Delete</button>
                 </form>
                 {% endif %}
@@ -190,12 +196,12 @@
             {% else %}
               <div class="file-meta">{{ item.size_human }} • {{ item.modified }}</div>
               <div class="shared-file-actions">
-                <a href="/shared/download?file_path={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" class="shared-file-action shared-file-download">⬇ Download</a>
+                <a href="/shared/download?file_path={{ item.path }}" class="shared-file-action shared-file-download">⬇ Download</a>
                 {% if is_admin %}
-                <button type="button" class="shared-file-action shared-file-rename" data-item-name="{{ item.name }}" onclick="renameSharedItem(this)">✏️ Rename</button>
+                <button type="button" class="shared-file-action shared-file-rename" data-item-name="{{ item.name }}" data-item-subpath="{{ item.parent_path }}" onclick="renameSharedItem(this)">✏️ Rename</button>
                 <form action="/shared/delete" method="post" onsubmit="return confirm('Delete this file?');">
                   <input type="hidden" name="item_name" value="{{ item.name }}">
-                  <input type="hidden" name="subpath" value="{{ subpath }}">
+                  <input type="hidden" name="subpath" value="{{ item.parent_path }}">
                   <button type="submit" class="shared-file-action shared-file-delete">🗑 Delete</button>
                 </form>
                 {% endif %}
@@ -221,7 +227,7 @@
       for (const [name, value] of Object.entries({
         item_name: itemName,
         new_name: newName.trim(),
-        subpath: document.body.dataset.subpath
+        subpath: button.dataset.itemSubpath
       })) {
         const input = document.createElement('input');
         input.type = 'hidden';

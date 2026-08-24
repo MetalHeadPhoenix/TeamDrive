@@ -419,6 +419,13 @@
             📍 Current Path: /{{ username }}{% if subpath %}/{{ subpath }}{% endif %}
         </div>
 
+        <form class="directory-search" method="get" action="/browse/{{ username }}">
+            <input type="search" name="search" value="{{ search }}" placeholder="Search files and folders">
+            <button type="submit" class="btn-action">Search</button>
+            {% if search %}<a href="/browse/{{ username }}" class="btn-action btn-secondary-action">Clear</a>{% endif %}
+        </form>
+        {% if search %}<p class="search-results-summary">Search results for “{{ search }}”</p>{% endif %}
+
         <!-- Actions Bar - Fixed -->
         <div class="actions-bar">
             <form class="upload-form" id="uploadForm" onsubmit="return false;">
@@ -457,11 +464,11 @@
                             {% if not item.is_parent %}
                                 <div class="file-meta">Folder</div>
                                 <div class="private-directory-actions">
-                                    <a href="/browse/{{ username }}?subpath={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" 
+                                    <a href="/browse/{{ username }}?subpath={{ item.path }}" 
                                        class="private-directory-action private-directory-open">Open →</a>
-                                    <button onclick="showRenameModal('{{ item.name }}', 'folder', '{{ subpath }}')" 
+                                    <button onclick="showRenameModal('{{ item.name }}', 'folder', '{{ item.parent_path }}')" 
                                             class="private-directory-action private-directory-rename">✏️ Rename</button>
-                                    <button onclick="confirmDelete('{{ item.name }}', 'folder', '{{ subpath }}')" 
+                                    <button onclick="confirmDelete('{{ item.name }}', 'folder', '{{ item.parent_path }}')" 
                                             class="private-directory-action private-directory-delete">🗑️ Delete</button>
                                 </div>
                             {% else %}
@@ -490,14 +497,14 @@
                             <div class="file-meta">{{ item.size_human if item.size_human else item.size }} B • {{ item.modified }}</div>
                             <div class="private-file-actions">
                                 {% if item.extension in ['.txt', '.py', '.js', '.html', '.css', '.json', '.xml', '.md'] %}
-                                    <a href="/view/{{ username }}?file_path={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" 
+                                    <a href="/view/{{ username }}?file_path={{ item.path }}" 
                                        class="private-file-action private-file-view">👁️ View</a>
                                 {% endif %}
-                                <a href="/download/{{ username }}?file_path={% if subpath %}{{ subpath }}/{% endif %}{{ item.name }}" 
+                                <a href="/download/{{ username }}?file_path={{ item.path }}" 
                                    class="private-file-action private-file-download">⬇️ Download</a>
-                                <button onclick="showRenameModal('{{ item.name }}', 'file', '{{ subpath }}')" 
+                                <button onclick="showRenameModal('{{ item.name }}', 'file', '{{ item.parent_path }}')" 
                                         class="private-file-action private-file-rename">✏️ Rename</button>
-                                <button onclick="confirmDelete('{{ item.name }}', 'file', '{{ subpath }}')" 
+                                <button onclick="confirmDelete('{{ item.name }}', 'file', '{{ item.parent_path }}')" 
                                         class="private-file-action private-file-delete">🗑️ Delete</button>
                             </div>
                         {% endif %}

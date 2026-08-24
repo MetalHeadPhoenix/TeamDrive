@@ -1,6 +1,7 @@
 import os
 import shutil
 from pathlib import Path
+from typing import Iterable
 from typing import List, Dict, Any
 from datetime import datetime
 import mimetypes
@@ -53,6 +54,7 @@ def list_directory_contents(base_path: Path, subpath: str = ""):
                 "is_dir": True,
                 "is_parent": True,
                 "path": parent_path,
+                "parent_path": "",
                 "size": 0,
                 "size_human": "",
                 "modified": "",
@@ -73,6 +75,7 @@ def list_directory_contents(base_path: Path, subpath: str = ""):
                     "is_dir": True,
                     "is_parent": False,
                     "path": str(item.relative_to(base_path)) if subpath else item.name,
+                    "parent_path": str(item.relative_to(base_path).parent) if subpath and item.relative_to(base_path).parent != Path(".") else "",
                     "size": 0,
                     "size_human": "",
                     "modified": datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M:%S"),
@@ -88,6 +91,7 @@ def list_directory_contents(base_path: Path, subpath: str = ""):
                     "is_dir": False,
                     "is_parent": False,
                     "path": str(item.relative_to(base_path)),
+                    "parent_path": str(item.relative_to(base_path).parent) if item.relative_to(base_path).parent != Path(".") else "",
                     "size": size_bytes,
                     "size_human": size_human,
                     "modified": datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M:%S"),
@@ -97,6 +101,45 @@ def list_directory_contents(base_path: Path, subpath: str = ""):
         print(f"Error listing directory: {e}")
 
     return items
+
+
+def search_directory_contents(
+    base_path: Path, query: str, allowed_roots: set[str] | None = None, limit: int = 200
+) -> list[Dict[str, Any]]:
+    """Recursively find user-visible files and folders whose names match query."""
+    query = query.strip().casefold()
+    if not query or not base_path.is_dir():
+        return []
+
+    results = []
+    try:
+        candidates = sorted(base_path.rglob("*"), key=lambda item: (not item.is_dir(), item.name.casefold()))
+        for item in candidates:
+            relative_path = item.relative_to(base_path)
+            if ".uploads" in relative_path.parts or query not in item.name.casefold():
+                continue
+            if allowed_roots is not None and (not relative_path.parts or relative_path.parts[0] not in allowed_roots):
+                continue
+            try:
+                stat = item.stat()
+            except OSError:
+                continue
+            results.append({
+                "name": item.name,
+                "is_dir": item.is_dir(),
+                "is_parent": False,
+                "path": str(relative_path),
+                "parent_path": "" if relative_path.parent == Path(".") else str(relative_path.parent),
+                "size": 0 if item.is_dir() else stat.st_size,
+                "size_human": "" if item.is_dir() else format_file_size(stat.st_size),
+                "modified": datetime.fromtimestamp(stat.st_mtime).strftime("%Y-%m-%d %H:%M:%S"),
+                "extension": None if item.is_dir() else item.suffix.lower(),
+            })
+            if len(results) >= limit:
+                break
+    except OSError:
+        pass
+    return results
 
 
 def get_file_info(file_path: Path) -> Dict[str, Any]:

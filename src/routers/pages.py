@@ -28,7 +28,8 @@ from src.services.directory_service import (
     is_audio_file,
     format_file_size,
     get_directory_size,
-    list_directory_contents
+    list_directory_contents,
+    search_directory_contents,
 )
 from src.services.audit_log import log_file_transfer
 
@@ -145,7 +146,7 @@ async def favicon():
 
 
 @router.get("/shared")
-async def browse_shared(request: Request, subpath: str = ""):
+async def browse_shared(request: Request, subpath: str = "", search: str = ""):
     """Browse the read-only directory shared by all signed-in users."""
     current_user = get_current_user_from_cookie(request)
     if not current_user:
@@ -162,8 +163,9 @@ async def browse_shared(request: Request, subpath: str = ""):
                 url=f"/shared/download?file_path={subpath}", status_code=303
             )
 
-    items = list_directory_contents(shared_dir, subpath)
-    if permitted_directories is not None and not subpath:
+    search = search.strip()[:100]
+    items = search_directory_contents(shared_dir, search, permitted_directories) if search else list_directory_contents(shared_dir, subpath)
+    if not search and permitted_directories is not None and not subpath:
         items = [
             item for item in items
             if item["is_dir"] and item["name"] in permitted_directories
@@ -177,6 +179,7 @@ async def browse_shared(request: Request, subpath: str = ""):
             "subpath": subpath,
             "user": current_user.username,
             "is_admin": current_user.is_admin,
+            "search": search,
             "request": request,
         },
     )
@@ -368,7 +371,8 @@ async def download_shared_file(request: Request, file_path: str):
 async def browse_user(
     request: Request,
     username: str,
-    subpath: str = ""
+    subpath: str = "",
+    search: str = "",
 ):
     """Browse files and directories for a specific user"""
 
@@ -398,7 +402,8 @@ async def browse_user(
         if requested_path.is_file():
             return RedirectResponse(url=f"/view/{username}?file_path={subpath}", status_code=303)
 
-    items = list_directory_contents(user_dir, subpath)
+    search = search.strip()[:100]
+    items = search_directory_contents(user_dir, search) if search else list_directory_contents(user_dir, subpath)
 
     # Get current directory name for display
     current_dir = subpath.split("/")[-1] if subpath else "My Files"
@@ -412,6 +417,7 @@ async def browse_user(
             "subpath": subpath,
             "current_dir": current_dir,
             "user": current_user.username,
+            "search": search,
             "request": request
         }
     )
