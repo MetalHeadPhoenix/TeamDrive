@@ -198,7 +198,7 @@
             {% else %}
               <div class="file-meta">{{ item.size_human }} • {{ item.modified }}</div>
               <div class="shared-file-actions">
-                {% if item.extension in ['.txt', '.py', '.js', '.html', '.css', '.json', '.xml', '.md'] %}<a href="/shared/view?file_path={{ item.path }}" class="shared-file-action shared-file-download">👁 View</a>{% endif %}
+                {% if item.extension in ['.txt', '.py', '.js', '.html', '.css', '.json', '.xml', '.md'] %}<a href="/shared/view?file_path={{ item.path }}" class="shared-file-action shared-file-download">👁 View</a>{% elif item.extension == '.pdf' %}<a href="/shared/pdf?file_path={{ item.path }}" class="shared-file-action shared-file-download">👁 View</a>{% endif %}
                 <a href="/shared/download?file_path={{ item.path }}" class="shared-file-action shared-file-download">⬇ Download</a>
                 {% if is_admin %}
                 <button type="button" class="shared-file-action shared-file-rename" data-item-name="{{ item.name }}" data-item-subpath="{{ item.parent_path }}" onclick="renameSharedItem(this)">✏️ Rename</button>

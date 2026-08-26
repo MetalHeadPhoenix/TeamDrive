@@ -512,7 +512,7 @@
                             <div class="directory-name">{{ item.name }}</div>
                             <div class="file-meta">{{ item.size_human if item.size_human else item.size }} B • {{ item.modified }}</div>
                             <div class="private-file-actions">
-                                {% if item.extension in ['.txt', '.py', '.js', '.html', '.css', '.json', '.xml', '.md'] %}
+                                {% if item.extension in ['.txt', '.py', '.js', '.html', '.css', '.json', '.xml', '.md', '.pdf'] %}
                                     <a href="/view/{{ username }}?file_path={{ item.path }}" 
                                        class="private-file-action private-file-view">👁️ View</a>
                                 {% endif %}

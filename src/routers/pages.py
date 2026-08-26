@@ -251,6 +251,14 @@ async def view_public_text(request: Request, file_path: str):
     if not file.is_file() or not is_text_file(file): raise HTTPException(404, "Text file not found")
     return templates.TemplateResponse(name="view_text.html", request=request, context={"username": user.username if user else "guest", "user": user.username if user else "Guest", "file_path": file_path, "file_name": file.name, "file_info": get_file_info(file), "content": read_text_file(file), "back_url": "/public", "download_url": f"/public/download?file_path={file_path}"})
 
+@router.get("/public/pdf")
+async def view_public_pdf(request: Request, file_path: str):
+    user = get_current_user_from_cookie(request)
+    if not user and not is_guest_session(request): return RedirectResponse(url="/login", status_code=303)
+    file = safe_join(get_public_directory(), file_path)
+    if not file.is_file() or file.suffix.lower() != ".pdf": raise HTTPException(404, "PDF not found")
+    return templates.TemplateResponse(name="view_pdf.html", request=request, context={"file_name":file.name,"back_url":"/public","download_url":f"/public/download?file_path={file_path}","preview_url":f"/public/download?file_path={file_path}"})
+
 
 @router.get("/shared/view")
 async def view_shared_text(request: Request, file_path: str):
@@ -260,6 +268,14 @@ async def view_shared_text(request: Request, file_path: str):
     file = safe_join(get_shared_directory(), file_path)
     if not file.is_file() or not is_text_file(file): raise HTTPException(404, "Text file not found")
     return templates.TemplateResponse(name="view_text.html", request=request, context={"username": user.username, "user": user.username, "file_path": file_path, "file_name": file.name, "file_info": get_file_info(file), "content": read_text_file(file), "back_url": "/shared", "download_url": f"/shared/download?file_path={file_path}"})
+
+@router.get("/shared/pdf")
+async def view_shared_pdf(request: Request, file_path: str):
+    user = get_current_user_from_cookie(request)
+    if not user: return RedirectResponse(url="/login", status_code=303)
+    ensure_shared_access(user, file_path); file = safe_join(get_shared_directory(), file_path)
+    if not file.is_file() or file.suffix.lower() != ".pdf": raise HTTPException(404, "PDF not found")
+    return templates.TemplateResponse(name="view_pdf.html", request=request, context={"file_name":file.name,"back_url":"/shared","download_url":f"/shared/download?file_path={file_path}","preview_url":f"/shared/download?file_path={file_path}"})
 
 
 def require_public_admin(request: Request) -> User:
@@ -962,10 +978,23 @@ async def view_file(
             }
         )
 
+    elif full_path.suffix.lower() == ".pdf":
+        return templates.TemplateResponse(name="view_pdf.html", request=request, context={"file_name":full_path.name,"back_url":f"/browse/{username}","download_url":f"/download/{username}?file_path={file_path}","preview_url":f"/preview/{username}?file_path={file_path}"})
+
     else:
         # Let the browser handle media and other file types instead of routing
         # to templates that are not part of the application.
         return FileResponse(full_path)
+
+
+@router.get("/preview/{username}")
+async def preview_private_pdf(request: Request, username: str, file_path: str):
+    user = get_current_user_from_cookie(request)
+    if not user: return RedirectResponse(url="/login", status_code=303)
+    if user.username != username: raise HTTPException(403, "Access denied")
+    file = safe_join(get_user_directory(username), file_path)
+    if not file.is_file() or file.suffix.lower() != ".pdf": raise HTTPException(404, "PDF not found")
+    return FileResponse(file, media_type="application/pdf")
 
 
 # @router.get("/download/{dir_name}")

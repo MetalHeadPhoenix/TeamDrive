@@ -99,10 +99,10 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
   document.querySelectorAll('a.shared-file-download[href^="/public/download"]').forEach((download) => {
-    if (!/\.(txt|py|js|html|css|json|xml|md)(?:$|[?&])/i.test(download.href)) return;
+    if (!/\.(txt|py|js|html|css|json|xml|md|pdf)(?:$|[?&])/i.test(download.href)) return;
     const view = download.cloneNode(true);
     view.classList.add('shared-file-view');
-    view.href = download.href.replace('/public/download', '/public/view');
+    view.href = download.href.replace('/public/download', /\.pdf(?:$|[?&])/i.test(download.href) ? '/public/pdf' : '/public/view');
     view.textContent = '👁 View';
     download.parentElement.insertBefore(view, download);
   });
