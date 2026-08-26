@@ -1,3 +1,5 @@
+@import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css");
+
 /* ========================================
    TABLE OF CONTENTS
    ========================================
@@ -153,7 +155,7 @@ html[data-theme="dark"] {
   height: 52px;
   padding: 8px;
   border: 1px solid var(--border-color);
-  border-radius: 12px;
+  border-radius: 0;
   background: var(--bg-white);
   background: color-mix(in srgb, var(--bg-white) 90%, transparent);
   box-shadow: var(--shadow-md);
@@ -422,7 +424,7 @@ h3 {
 
 .login-card p {
   text-align: center;
-  color: var(--text-gray);
+  color: inherit !important;
   margin-bottom: var(--spacing-xl);
   font-size: 14px;
 }
@@ -641,7 +643,7 @@ input[type="file"]::-webkit-file-upload-button {
 
 .btn-secondary {
   background: var(--bg-light);
-  color: var(--primary-1);
+  color: inherit !important;
   border-color: var(--border-color);
 }
 
@@ -773,6 +775,12 @@ button[type="submit"],
 .directory-search button, .directory-search a { width: auto; white-space: nowrap; }
 .search-results-summary { margin: 0 0 12px; color: var(--text-gray); font-size: 13px; }
 
+.upload-progress-queue { margin: 16px 0; padding: 14px; border: 1px solid var(--border-color); border-radius: 10px; background: var(--bg-light); }
+.upload-progress-item { padding: 10px 0; color: var(--text-dark); font-size: 13px; }
+.upload-progress-track { height: 8px; margin-top: 8px; overflow: hidden; border-radius: 999px; background: var(--bg-gray); }
+.upload-progress-fill { height: 100%; border-radius: inherit; background: var(--primary-gradient); transition: width .2s ease; }
+.upload-progress-status { display:block; margin-top:6px; color: var(--text-gray); font-size:12px; }
+
 /* Public-file cards use the same compact action rhythm as private/shared cards. */
 body:has(.directory-search[action="/public"]) .directory-card > .browse-btn,
 body:has(.directory-search[action="/public"]) .directory-card > form .browse-btn {
@@ -809,6 +817,137 @@ html[data-theme="dark"] .shared-directory-open:hover, html[data-theme="dark"] .s
 html[data-theme="dark"] .shared-directory-rename, html[data-theme="dark"] .shared-file-rename { background:#153d3a; border-color:#2dd4bf; color:#99f6e4; }
 html[data-theme="dark"] .shared-directory-rename:hover, html[data-theme="dark"] .shared-file-rename:hover { background:#1d514d; }
 html[data-theme="dark"] .shared-directory-delete, html[data-theme="dark"] .shared-file-delete { background:#4a252b; border-color:#fb7185; color:#fecdd3; }
+
+/* Drive-style file rows for private, shared, and public browsing. */
+.directories-grid {
+  display: block !important;
+  margin-top: 18px;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: var(--bg-white);
+}
+
+.directory-card {
+  display: grid;
+  grid-template-columns: 30px minmax(160px, 1fr) minmax(130px, .55fr) minmax(170px, auto);
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  min-height: 44px;
+  padding: 4px;
+  border: 0;
+  border-bottom: 1px solid var(--border-color);
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.directory-card:last-child { border-bottom: 0; }
+.directory-card:hover { box-shadow: none; border-color: var(--border-color); background: var(--bg-light); }
+.directory-card[data-open-url] { cursor: pointer; }
+.directory-card[data-open-url]:focus-visible { outline: 2px solid var(--primary-1); outline-offset: -2px; }
+.directory-card::before { display: none; }
+.directory-icon { margin: 0; font-size: 16px; }
+.directory-name { margin: 0; font-size: 13px; overflow-wrap: anywhere; }
+.directory-card .file-meta { margin: 0; font-size: 11px; }
+.directory-card > .browse-btn { width: auto; min-height: 32px; padding: 6px 10px; font-size: 11px; }
+.directory-card .shared-directory-actions, .directory-card .shared-file-actions,
+.directory-card .private-directory-actions, .directory-card .private-file-actions { width: 100%; margin: 0; }
+.directory-card .shared-directory-action, .directory-card .shared-file-action,
+.directory-card .private-directory-action, .directory-card .private-file-action { min-height: 32px; padding: 6px 8px; font-size: 11px; }
+
+/* Compact file-row controls: familiar icon actions, like a drive list view. */
+.directory-card .shared-directory-actions, .directory-card .shared-file-actions,
+.directory-card .private-directory-actions, .directory-card .private-file-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+}
+.directory-card .shared-directory-actions form, .directory-card .shared-file-actions form { display: contents; }
+.directory-card .shared-directory-action, .directory-card .shared-file-action,
+.directory-card .private-directory-action, .directory-card .private-file-action {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--text-gray);
+  font-size: 0;
+  box-shadow: none;
+}
+.directory-card .shared-directory-action:hover, .directory-card .shared-file-action:hover,
+.directory-card .private-directory-action:hover, .directory-card .private-file-action:hover { border: 0 !important; }
+.directory-card .shared-directory-action:hover, .directory-card .shared-file-action:hover,
+.directory-card .private-directory-action:hover, .directory-card .private-file-action:hover {
+  background: var(--primary-soft) !important;
+  color: var(--primary-1);
+  box-shadow: none;
+  transform: none;
+}
+.directory-card .shared-directory-action::after, .directory-card .shared-file-action::after,
+.directory-card .private-directory-action::after, .directory-card .private-file-action::after { font-family:"Font Awesome 6 Free"; font-size:13px; font-weight:900; line-height:1; }
+.directory-card .shared-directory-open::after, .directory-card .private-directory-open::after { content:'\f35d'; }
+.directory-card .shared-file-download::after, .directory-card .private-file-download::after { content:'\f019'; }
+.directory-card .shared-file-view::after, .directory-card .private-file-view::after { content:'\f06e'; }
+.directory-card .shared-directory-rename::after, .directory-card .shared-file-rename::after,
+.directory-card .private-directory-rename::after, .directory-card .private-file-rename::after { content:'\f304'; }
+.directory-card .shared-directory-delete::after, .directory-card .shared-file-delete::after,
+.directory-card .private-directory-delete::after, .directory-card .private-file-delete::after { content:'\f2ed'; }
+.directory-card .shared-directory-delete:hover, .directory-card .shared-file-delete:hover,
+.directory-card .private-directory-delete:hover, .directory-card .private-file-delete:hover { background: var(--bg-light) !important; color: inherit !important; }
+.directory-card .shared-directory-rename:hover, .directory-card .shared-file-rename:hover,
+.directory-card .private-directory-rename:hover, .directory-card .private-file-rename:hover,
+.directory-card .shared-directory-delete:hover, .directory-card .shared-file-delete:hover,
+.directory-card .private-directory-delete:hover, .directory-card .private-file-delete:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: inherit !important;
+}
+
+/* One identical action-control treatment across private, shared, and public rows. */
+.directory-card :is(.shared-directory-action, .shared-file-action, .private-directory-action, .private-file-action) {
+  display: inline-flex !important;
+  width: 32px !important;
+  min-width: 32px !important;
+  height: 32px !important;
+  min-height: 32px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--text-dark) !important;
+  box-shadow: none !important;
+  font-size: 0 !important;
+}
+.directory-card :is(.shared-directory-actions, .shared-file-actions, .private-directory-actions, .private-file-actions) {
+  display: flex !important;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px !important;
+  margin: 0 !important;
+}
+.directory-card :is(.shared-directory-action, .shared-file-action, .private-directory-action, .private-file-action):hover {
+  background: var(--bg-light) !important;
+  color: var(--text-dark) !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+.directory-card .private-file-action,
+.directory-card .private-directory-action {
+  color: var(--text-dark) !important;
+}
+
+@media (max-width: 760px) {
+  .directory-card { grid-template-columns: 32px 1fr; padding: 12px; }
+  .directory-card .file-meta { grid-column: 2; }
+  .directory-card > .browse-btn, .directory-card .shared-directory-actions, .directory-card .shared-file-actions,
+  .directory-card .private-directory-actions, .directory-card .private-file-actions { grid-column: 1 / -1; }
+}
 
 body:has(.directory-search[action="/public"]) .directory-card > button.browse-btn:hover {
   background: #cffafe;
@@ -918,10 +1057,10 @@ html[data-theme="dark"] body:has(.directory-search[action="/public"]) .directory
 }
 
 .directory-card {
-  background: var(--bg-light);
-  padding: 25px;
-  border-radius: var(--border-radius-lg);
-  border: 1px solid var(--border-color);
+  background: transparent;
+  padding: 4px;
+  border-radius: 0;
+  border: 0;
   transition: all var(--transition-normal);
   cursor: pointer;
   position: relative;
@@ -948,15 +1087,15 @@ html[data-theme="dark"] body:has(.directory-search[action="/public"]) .directory
 }
 
 .directory-icon {
-  font-size: 48px;
-  margin-bottom: var(--spacing-md);
+  font-size: 16px;
+  margin-bottom: 0;
 }
 
 .directory-name {
-  font-size: 20px;
-  font-weight: 600;
+  font-size: 14px;
+  font-weight: 500;
   color: var(--text-dark);
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: 0;
 }
 
 .directory-path {

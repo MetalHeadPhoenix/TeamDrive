@@ -63,3 +63,84 @@
     }
   });
 })();
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.current-path').forEach((path) => {
+    const raw = path.textContent.trim().replace(/^📍\s*/, '');
+    if (!raw.startsWith('/public')) return;
+    const parts = raw.split('/').filter(Boolean);
+    path.textContent = '';
+    parts.forEach((part, index) => {
+      const slash = document.createTextNode(index ? ' / ' : '/ ');
+      path.appendChild(slash);
+      const link = document.createElement('a');
+      link.textContent = part;
+      link.href = index ? `/public?subpath=${encodeURIComponent(parts.slice(1, index + 1).join('/'))}` : '/public';
+      path.appendChild(link);
+    });
+  });
+  document.querySelectorAll('.directory-card').forEach((card) => {
+    const open = card.querySelector('.private-directory-open, .shared-directory-open') ||
+      [...card.querySelectorAll('a.browse-btn')].find((link) => link.textContent.includes('Go Up'));
+    if (!open) return;
+    card.dataset.openUrl = open.href;
+    card.tabIndex = 0;
+    open.remove();
+    if (!card.querySelector('.shared-directory-actions > *, .private-directory-actions > *')) {
+      card.querySelector('.shared-directory-actions, .private-directory-actions')?.remove();
+    }
+    const navigate = () => { window.location.href = card.dataset.openUrl; };
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('button, form, a, input')) return;
+      navigate();
+    });
+    card.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); navigate(); }
+    });
+  });
+  document.querySelectorAll('a.shared-file-download[href^="/public/download"]').forEach((download) => {
+    if (!/\.(txt|py|js|html|css|json|xml|md)(?:$|[?&])/i.test(download.href)) return;
+    const view = download.cloneNode(true);
+    view.classList.add('shared-file-view');
+    view.href = download.href.replace('/public/download', '/public/view');
+    view.textContent = '👁 View';
+    download.parentElement.insertBefore(view, download);
+  });
+  document.querySelectorAll('form[action="/shared/upload"], form[action="/public/upload"]').forEach((form) => {
+    form.addEventListener('submit', (event) => {
+      const fileInput = form.querySelector('input[type="file"]');
+      if (!fileInput?.files.length) return;
+      event.preventDefault();
+      const file = fileInput.files[0];
+      let queue = form.parentElement.parentElement.querySelector('.upload-progress-queue');
+      if (!queue) {
+        queue = document.createElement('div');
+        queue.className = 'upload-progress-queue';
+        form.parentElement.insertAdjacentElement('afterend', queue);
+      }
+      const item = document.createElement('div');
+      item.className = 'upload-progress-item';
+      item.innerHTML = `<strong></strong><div class="upload-progress-track"><div class="upload-progress-fill"></div></div><span class="upload-progress-status">Preparing upload…</span>`;
+      item.querySelector('strong').textContent = file.name;
+      queue.appendChild(item);
+      const fill = item.querySelector('.upload-progress-fill');
+      const status = item.querySelector('.upload-progress-status');
+      const request = new XMLHttpRequest();
+      request.open('POST', form.action);
+      request.upload.addEventListener('progress', (progress) => {
+        if (!progress.lengthComputable) return;
+        const percent = Math.round(progress.loaded / progress.total * 100);
+        fill.style.width = `${percent}%`;
+        status.textContent = `Uploading… ${percent}%`;
+      });
+      request.addEventListener('load', () => {
+        if (request.status >= 200 && request.status < 400) {
+          fill.style.width = '100%'; status.textContent = 'Upload complete';
+          window.setTimeout(() => window.location.reload(), 500);
+        } else status.textContent = 'Upload failed. Please try again.';
+      });
+      request.addEventListener('error', () => { status.textContent = 'Network error. Please try again.'; });
+      request.send(new FormData(form));
+    });
+  });
+});

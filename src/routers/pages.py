@@ -128,6 +128,22 @@ async def home(request: Request):
     )
 
 
+@router.get("/search")
+async def search_all_accessible_files(request: Request, search: str = ""):
+    user = get_current_user_from_cookie(request)
+    if not user: return RedirectResponse(url="/login", status_code=303)
+    query = search.strip()[:100]
+    results = []
+    for item in search_directory_contents(get_user_directory(user.username), query):
+        item["source"] = "Private"; item["url"] = f"/browse/{user.username}?subpath={item['path']}" if item["is_dir"] else f"/download/{user.username}?file_path={item['path']}"; results.append(item)
+    allowed = ensure_shared_access(user)
+    for item in search_directory_contents(get_shared_directory(), query, allowed):
+        item["source"] = "Shared"; item["url"] = f"/shared?subpath={item['path']}" if item["is_dir"] else f"/shared/download?file_path={item['path']}"; results.append(item)
+    for item in search_directory_contents(get_public_directory(), query):
+        item["source"] = "Public"; item["url"] = f"/public?subpath={item['path']}" if item["is_dir"] else f"/public/download?file_path={item['path']}"; results.append(item)
+    return templates.TemplateResponse(name="search_results.html", request=request, context={"user": user.username, "search": query, "results": results[:200]})
+
+
 @router.get("/logo", include_in_schema=False)
 async def project_logo():
     """Serve the optional project-root logo without exposing project files."""
@@ -225,6 +241,25 @@ async def download_public(request: Request, file_path: str):
     if not file.is_file():
         raise HTTPException(404, "File not found")
     return FileResponse(file, filename=file.name)
+
+
+@router.get("/public/view")
+async def view_public_text(request: Request, file_path: str):
+    user = get_current_user_from_cookie(request)
+    if not user and not is_guest_session(request): return RedirectResponse(url="/login", status_code=303)
+    file = safe_join(get_public_directory(), file_path)
+    if not file.is_file() or not is_text_file(file): raise HTTPException(404, "Text file not found")
+    return templates.TemplateResponse(name="view_text.html", request=request, context={"username": user.username if user else "guest", "user": user.username if user else "Guest", "file_path": file_path, "file_name": file.name, "file_info": get_file_info(file), "content": read_text_file(file), "back_url": "/public", "download_url": f"/public/download?file_path={file_path}"})
+
+
+@router.get("/shared/view")
+async def view_shared_text(request: Request, file_path: str):
+    user = get_current_user_from_cookie(request)
+    if not user: return RedirectResponse(url="/login", status_code=303)
+    ensure_shared_access(user, file_path)
+    file = safe_join(get_shared_directory(), file_path)
+    if not file.is_file() or not is_text_file(file): raise HTTPException(404, "Text file not found")
+    return templates.TemplateResponse(name="view_text.html", request=request, context={"username": user.username, "user": user.username, "file_path": file_path, "file_name": file.name, "file_info": get_file_info(file), "content": read_text_file(file), "back_url": "/shared", "download_url": f"/shared/download?file_path={file_path}"})
 
 
 def require_public_admin(request: Request) -> User:

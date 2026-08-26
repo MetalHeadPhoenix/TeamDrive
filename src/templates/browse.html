@@ -426,20 +426,13 @@
 
         <!-- Breadcrumb Navigation -->
         <div class="breadcrumb">
-            <a href="/browse/{{ username }}">My Files</a>
+            / <a href="/browse/{{ username }}">{{ username }}</a>
             {% if subpath %}
                 {% set parts = subpath.split('/') %}
-                {% set current = "" %}
                 {% for part in parts %}
-                    {% set current = current + '/' + part if current else part %}
-                    &nbsp;/&nbsp;<a href="/browse/{{ username }}?subpath={{ current }}">{{ part }}</a>
+                    / <a href="/browse/{{ username }}?subpath={{ parts[:loop.index]|join('/') }}">{{ part }}</a>
                 {% endfor %}
             {% endif %}
-        </div>
-
-        <!-- Current Path Display -->
-        <div class="current-path">
-            📍 Current Path: /{{ username }}{% if subpath %}/{{ subpath }}{% endif %}
         </div>
 
         <form class="directory-search" method="get" action="/browse/{{ username }}">
@@ -543,7 +536,6 @@
         {% endif %}
         
         <div class="footer">
-            <p>🔐 Your personal storage space | Files are private and secure</p>
         </div>
     </div>
 

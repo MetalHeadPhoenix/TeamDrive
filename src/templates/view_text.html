@@ -77,8 +77,8 @@
             <h1 style="margin: 0;">📄 {{ file_name }}</h1>
             <div class="user-info">
                 <span>👋 <span class="user-name">{{ user }}</span></span>
-                <a href="/browse/{{ username }}" class="btn btn-secondary btn-sm">Back to Files</a>
-                <a href="/download/{{ username }}?file_path={{ file_path }}" class="btn btn-primary btn-sm">Download</a>
+                <a href="{{ back_url or '/browse/' ~ username }}" class="btn btn-secondary btn-sm">Back to Files</a>
+                <a href="{{ download_url or '/download/' ~ username ~ '?file_path=' ~ file_path }}" class="btn btn-primary btn-sm">Download</a>
                 <a href="/logout" class="logout-btn">Logout</a>
             </div>
         </div>
@@ -111,8 +111,8 @@
         </div>
 
         <div class="action-buttons">
-            <a href="/browse/{{ username }}" class="btn btn-secondary">← Back to Files</a>
-            <a href="/download/{{ username }}?file_path={{ file_path }}" class="btn btn-primary">⬇ Download</a>
+            <a href="{{ back_url or '/browse/' ~ username }}" class="btn btn-secondary">← Back to Files</a>
+            <a href="{{ download_url or '/download/' ~ username ~ '?file_path=' ~ file_path }}" class="btn btn-primary">⬇ Download</a>
         </div>
         
         <div class="footer">

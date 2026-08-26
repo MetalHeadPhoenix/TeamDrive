@@ -149,7 +149,9 @@
     </div>
 
     <p>Shared files are available only to approved users with access granted by an administrator. Administrators can manage files and folders here.</p>
-    <div class="current-path">📍 /files{% if subpath %}/{{ subpath }}{% endif %}</div>
+    <div class="breadcrumb">
+      / <a href="/shared">shared</a>{% if subpath %}{% set parts = subpath.split('/') %}{% for part in parts %} / <a href="/shared?subpath={{ parts[:loop.index]|join('/') }}">{{ part }}</a>{% endfor %}{% endif %}
+    </div>
     <form class="directory-search" method="get" action="/shared">
       <input type="search" name="search" value="{{ search }}" placeholder="Search files and folders">
       <button type="submit" class="browse-btn">Search</button>
@@ -196,6 +198,7 @@
             {% else %}
               <div class="file-meta">{{ item.size_human }} • {{ item.modified }}</div>
               <div class="shared-file-actions">
+                {% if item.extension in ['.txt', '.py', '.js', '.html', '.css', '.json', '.xml', '.md'] %}<a href="/shared/view?file_path={{ item.path }}" class="shared-file-action shared-file-download">👁 View</a>{% endif %}
                 <a href="/shared/download?file_path={{ item.path }}" class="shared-file-action shared-file-download">⬇ Download</a>
                 {% if is_admin %}
                 <button type="button" class="shared-file-action shared-file-rename" data-item-name="{{ item.name }}" data-item-subpath="{{ item.parent_path }}" onclick="renameSharedItem(this)">✏️ Rename</button>
