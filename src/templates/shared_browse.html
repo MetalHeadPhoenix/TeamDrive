@@ -159,7 +159,7 @@
     </form>
     {% if search %}<p class="search-results-summary">Search results for “{{ search }}”</p>{% endif %}
 
-    {% if is_admin %}
+    {% if can_manage_content %}
       <div class="shared-actions">
         <form class="shared-upload-form" action="/shared/upload" method="post" enctype="multipart/form-data">
           <input type="file" name="file" required>
@@ -186,7 +186,7 @@
               <div class="file-meta">Folder</div>
               <div class="shared-directory-actions">
                 <a href="/shared?subpath={{ item.path }}" class="shared-directory-action shared-directory-open">Open →</a>
-                {% if is_admin %}
+              {% if can_manage_content %}
                 <button type="button" class="shared-directory-action shared-directory-rename" data-item-name="{{ item.name }}" data-item-subpath="{{ item.parent_path }}" onclick="renameSharedItem(this)">✏️ Rename</button>
                 <form action="/shared/delete" method="post" onsubmit="return confirm('Delete this folder and everything inside it? This cannot be undone.');">
                   <input type="hidden" name="item_name" value="{{ item.name }}">
@@ -200,7 +200,7 @@
               <div class="shared-file-actions">
                 {% if item.extension in ['.txt', '.py', '.js', '.html', '.css', '.json', '.xml', '.md'] %}<a href="/shared/view?file_path={{ item.path }}" class="shared-file-action shared-file-download">👁 View</a>{% elif item.extension == '.pdf' %}<a href="/shared/pdf?file_path={{ item.path }}" class="shared-file-action shared-file-download">👁 View</a>{% endif %}
                 <a href="/shared/download?file_path={{ item.path }}" class="shared-file-action shared-file-download">⬇ Download</a>
-                {% if is_admin %}
+                {% if can_manage_content %}
                 <button type="button" class="shared-file-action shared-file-rename" data-item-name="{{ item.name }}" data-item-subpath="{{ item.parent_path }}" onclick="renameSharedItem(this)">✏️ Rename</button>
                 <form action="/shared/delete" method="post" onsubmit="return confirm('Delete this file?');">
                   <input type="hidden" name="item_name" value="{{ item.name }}">
@@ -217,7 +217,7 @@
       <div class="empty-folder"><div class="empty-state-icon">📂</div><p>No shared files yet.</p></div>
     {% endif %}
   </div>
-  {% if is_admin %}
+  {% if can_manage_content %}
   <script>
     function renameSharedItem(button) {
       const itemName = button.dataset.itemName;

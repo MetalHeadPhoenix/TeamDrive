@@ -70,7 +70,7 @@ def is_valid_upload_id(file_uid: str) -> bool:
 
 def ensure_shared_access(user: User, subpath: str = "") -> set[str] | None:
     """Return permitted shared roots or reject an unauthorized shared request."""
-    if user.is_admin or "*" in (user.allowed_directories or []):
+    if user.is_admin or user.role == "content_manager" or "*" in (user.allowed_directories or []):
         return None
 
     permitted_directories = set(user.allowed_directories or [])
@@ -81,6 +81,9 @@ def ensure_shared_access(user: User, subpath: str = "") -> set[str] | None:
     if top_level_directory not in permitted_directories:
         raise HTTPException(403, "You do not have access to this shared directory")
     return permitted_directories
+
+def can_manage_content(user: User | None) -> bool:
+    return bool(user and (user.is_admin or user.role == "content_manager"))
 
 
 @router.get("/")
@@ -197,6 +200,7 @@ async def browse_shared(request: Request, subpath: str = "", search: str = ""):
             "subpath": subpath,
             "user": current_user.username,
             "is_admin": current_user.is_admin,
+            "can_manage_content": can_manage_content(current_user),
             "search": search,
             "request": request,
         },
@@ -227,7 +231,8 @@ async def browse_public(request: Request, subpath: str = "", search: str = ""):
             "search": search,
             "user": current_user.username if current_user else "Guest",
             "is_guest": guest,
-            "is_admin": bool(current_user and current_user.is_admin),
+            "is_admin": can_manage_content(current_user),
+            "can_manage_content": can_manage_content(current_user),
         },
     )
 
@@ -282,8 +287,8 @@ def require_public_admin(request: Request) -> User:
     user = get_current_user_from_cookie(request)
     if not user:
         raise HTTPException(401, "Sign in as an administrator to manage public files")
-    if not user.is_admin:
-        raise HTTPException(403, "Admin privileges required")
+    if not can_manage_content(user):
+        raise HTTPException(403, "Content manager privileges required")
     return user
 
 
@@ -354,8 +359,8 @@ async def upload_shared_file(
     current_user = get_current_user_from_cookie(request)
     if not current_user:
         return RedirectResponse(url="/login", status_code=303)
-    if not current_user.is_admin:
-        raise HTTPException(403, "Admin privileges required")
+    if not can_manage_content(current_user):
+        raise HTTPException(403, "Content manager privileges required")
 
     shared_dir = get_shared_directory()
     upload_dir = safe_join(shared_dir, subpath) if subpath else shared_dir
@@ -396,8 +401,8 @@ async def delete_shared_item(
     current_user = get_current_user_from_cookie(request)
     if not current_user:
         return RedirectResponse(url="/login", status_code=303)
-    if not current_user.is_admin:
-        raise HTTPException(403, "Admin privileges required")
+    if not can_manage_content(current_user):
+        raise HTTPException(403, "Content manager privileges required")
 
     # This endpoint intentionally accepts a single item name, never a path.
     if item_name in {"", ".", ".."} or Path(item_name).name != item_name:
@@ -435,8 +440,8 @@ async def create_shared_folder(
     current_user = get_current_user_from_cookie(request)
     if not current_user:
         return RedirectResponse(url="/login", status_code=303)
-    if not current_user.is_admin:
-        raise HTTPException(403, "Admin privileges required")
+    if not can_manage_content(current_user):
+        raise HTTPException(403, "Content manager privileges required")
 
     folder_name = folder_name.strip()
     if folder_name in {"", ".", ".."} or Path(folder_name).name != folder_name:
@@ -473,8 +478,8 @@ async def rename_shared_item(
     current_user = get_current_user_from_cookie(request)
     if not current_user:
         return RedirectResponse(url="/login", status_code=303)
-    if not current_user.is_admin:
-        raise HTTPException(403, "Admin privileges required")
+    if not can_manage_content(current_user):
+        raise HTTPException(403, "Content manager privileges required")
 
     item_name = item_name.strip()
     new_name = new_name.strip()
